@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Willax TV - Cuenta Regresiva Navidad Perú 24/7</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js & OrbitControls CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+    body, html {
+      width: 100%; height: 100%; margin: 0; padding: 0;
+      overflow: hidden; background: #020817;
+      font-family: 'Montserrat', sans-serif; user-select: none;
+    }
+    .font-hud { font-family: 'Orbitron', monospace; }
+    .tv-glass {
+      background: linear-gradient(135deg, rgba(8, 22, 42, 0.88) 0%, rgba(4, 12, 26, 0.94) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), inset 0 0 16px rgba(255, 255, 255, 0.05);
+    }
+    .countdown-hero-card {
+      background: linear-gradient(145deg, rgba(28, 10, 36, 0.94) 0%, rgba(10, 20, 46, 0.96) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.82), 0 0 32px rgba(239, 68, 68, 0.28), inset 0 0 24px rgba(251, 191, 36, 0.10);
+    }
+    .glow-gold {
+      text-shadow: 0 0 16px rgba(251, 191, 36, 0.95), 0 0 32px rgba(245, 158, 11, 0.55);
+    }
+    .glow-red {
+      text-shadow: 0 0 16px rgba(244, 63, 94, 0.95), 0 0 30px rgba(225, 29, 72, 0.5);
+    }
+    #canvas-container {
+      position: absolute; inset: 0; width: 100vw; height: 100vh; z-index: 1;
+    }
+    .snow-dot {
+      position: absolute; background: rgba(255, 255, 255, 0.92);
+      border-radius: 50%; pointer-events: none;
+    }
+    .status-fade {
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+  </style>
+</head>
+<body class="w-full h-full text-white">
+
+  <!-- Escena 3D y Nieve -->
+  <div id="canvas-container"></div>
+  <div id="snow-overlay" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+  <!-- Elemento de Audio HTML5 para Playlist de 4 Pistas -->
+  <audio id="bg-playlist-audio" preload="auto"></audio>
+
+  <!-- INTERFAZ BROADCAST TV WILLAX 24/7 -->
+  <div id="hud-root" class="relative z-20 w-full h-full p-3.5 md:p-4 xl:p-5 flex justify-between items-stretch pointer-events-none transition-opacity duration-300">
+    
+    <!-- COLUMNA IZQUIERDA COHESIVA OPTIMIZADA PARA 1920x1080 -->
+    <aside class="flex flex-col justify-between gap-1.5 xl:gap-2 w-88 md:w-[32.5rem] xl:w-[34.5rem] h-full pointer-events-none">
+      
+      <!-- 1. Badge Oficial Willax TV -->
+      <div class="tv-glass rounded-2xl px-4 py-4 md:py-5 xl:py-6 flex items-center space-x-4 pointer-events-auto border-t-2 border-red-500 shadow-2xl flex-none">
+        <div class="bg-slate-950/95 border border-white/15 px-3.5 py-2.5 xl:px-4 xl:py-3 rounded-xl flex items-center justify-center shadow-inner flex-shrink-0">
+          <img id="hud-logo-img" src="./logo-willax-navidad-1.png" alt="Willax Navidad" class="h-12 md:h-14 xl:h-[4.25rem] w-auto object-contain"
+               onerror="this.style.display='none'; document.getElementById('hud-logo-fallback').classList.remove('hidden');">
+          <!-- Respaldo visual idéntico al logo Willax Navideño -->
+          <div id="hud-logo-fallback" class="hidden flex items-center space-x-2 py-0.5">
+            <div class="relative">
+              <span class="absolute -top-2.5 -left-2 text-base -rotate-12">🎅</span>
+              <div class="grid grid-cols-4 gap-0.5 w-7 h-7 xl:w-8 xl:h-8">
+                <span class="bg-[#e6222b] rounded-[1px]"></span>
+                <span class="bg-[#f05a28] rounded-[1px]"></span>
+                <span class="bg-[#fdb813] rounded-[1px]"></span>
+                <span class="bg-[#fff100] rounded-[1px]"></span>
+                <span class="bg-[#e2068d] rounded-[1px]"></span>
+                <span class="bg-transparent"></span>
+                <span class="bg-transparent"></span>
+                <span class="bg-[#8dc63f] rounded-[1px]"></span>
+                <span class="bg-[#a04299] rounded-[1px]"></span>
+                <span class="bg-transparent"></span>
+                <span class="bg-transparent"></span>
+                <span class="bg-[#00a859] rounded-[1px]"></span>
+                <span class="bg-[#6b2c91] rounded-[1px]"></span>
+                <span class="bg-[#1b439b] rounded-[1px]"></span>
+                <span class="bg-[#0072bc] rounded-[1px]"></span>
+                <span class="bg-[#009444] rounded-[1px]"></span>
+              </div>
+            </div>
+            <span class="text-white font-black text-2xl xl:text-3xl tracking-tight leading-none">willax</span>
+          </div>
+        </div>
+
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center space-x-2">
+            <span class="bg-red-600 text-white text-[10px] xl:text-[11px] font-black px-2.5 py-0.5 rounded-full flex items-center gap-1 uppercase tracking-wider animate-pulse flex-shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-white"></span> 24/7 EN VIVO
+            </span>
+            <span class="text-xs xl:text-[13px] font-extrabold text-amber-300 uppercase tracking-wider truncate">ESPECIAL PERÚ</span>
+          </div>
+          <h1 class="text-xl md:text-[1.45rem] xl:text-[1.7rem] font-black uppercase tracking-wide text-white drop-shadow leading-tight mt-1.5">
+            Camino a la Navidad
+          </h1>
+        </div>
+      </div>
+
+      <!-- 2. CONTADOR MAESTRO PROTAGONISTA -->
+      <div class="countdown-hero-card rounded-2xl p-4 md:p-5 xl:px-6 xl:py-7 flex flex-col justify-center space-y-3 xl:space-y-4 pointer-events-auto border-l-4 border-l-amber-400 flex-none">
+        <div class="flex items-center justify-between border-b border-amber-400/25 pb-2 xl:pb-2.5 gap-2">
+          <span class="text-xs md:text-[15px] xl:text-[17px] font-black uppercase tracking-wide text-amber-300 flex items-center gap-1.5 leading-tight">
+            🇵🇪 <span id="peru-countdown-title">FALTA PARA NAVIDAD 2026 EN PERÚ</span>
+          </span>
+          <span id="peru-day-phase" class="text-[10px] xl:text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-red-500/25 text-rose-200 border border-rose-400/30 uppercase flex-shrink-0">
+            Tarde en Lima
+          </span>
+        </div>
+
+        <div id="peru-xmas-grid" class="grid grid-cols-4 gap-2 xl:gap-3 text-center">
+          <div class="bg-black/80 border border-amber-400/50 rounded-xl py-4 md:py-5 xl:py-7 px-1 shadow-inner">
+            <div id="xmas-days" class="text-4xl md:text-[3.35rem] xl:text-[3.85rem] font-hud font-black text-amber-400 glow-gold leading-none">00</div>
+            <div class="text-[10px] md:text-xs xl:text-[13px] font-extrabold text-amber-200/95 uppercase mt-2.5 tracking-wider">Días</div>
+          </div>
+          <div class="bg-black/80 border border-white/15 rounded-xl py-4 md:py-5 xl:py-7 px-1 shadow-inner">
+            <div id="xmas-hours" class="text-4xl md:text-[3.35rem] xl:text-[3.85rem] font-hud font-black text-white leading-none">00</div>
+            <div class="text-[10px] md:text-xs xl:text-[13px] font-extrabold text-gray-300 uppercase mt-2.5 tracking-wider">Horas</div>
+          </div>
+          <div class="bg-black/80 border border-white/15 rounded-xl py-4 md:py-5 xl:py-7 px-1 shadow-inner">
+            <div id="xmas-mins" class="text-4xl md:text-[3.35rem] xl:text-[3.85rem] font-hud font-black text-white leading-none">00</div>
+            <div class="text-[10px] md:text-xs xl:text-[13px] font-extrabold text-gray-300 uppercase mt-2.5 tracking-wider">Min</div>
+          </div>
+          <div class="bg-black/85 border border-rose-500/60 rounded-xl py-4 md:py-5 xl:py-7 px-1 shadow-inner">
+            <div id="xmas-secs" class="text-4xl md:text-[3.35rem] xl:text-[3.85rem] font-hud font-black text-rose-400 glow-red leading-none">00</div>
+            <div class="text-[10px] md:text-xs xl:text-[13px] font-extrabold text-rose-200/95 uppercase mt-2.5 tracking-wider">Seg</div>
+          </div>
+        </div>
+
+        <div id="peru-xmas-celebration" class="hidden text-center py-5 bg-gradient-to-r from-red-600/35 via-amber-500/35 to-emerald-600/35 rounded-xl border border-amber-400/50">
+          <div class="text-xl xl:text-2xl font-black text-amber-300 glow-gold uppercase tracking-wide">🎄 ¡FELIZ NAVIDAD, PERÚ! 🎄</div>
+          <div class="text-xs xl:text-sm text-gray-100 font-semibold mt-1">¡Santa ya está repartiendo regalos en todo el país!</div>
+        </div>
+      </div>
+
+      <!-- 3. Estado del Taller / Ruta Oficial -->
+      <div class="tv-glass rounded-2xl px-4 py-3.5 xl:px-5 xl:py-4 flex flex-col justify-center space-y-2 xl:space-y-2.5 pointer-events-auto border-l-4 border-l-sky-400 shadow-2xl flex-none">
+        <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+          <span id="mission-badge" class="text-[11px] xl:text-xs font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Base Polo Norte • Preparativos
+          </span>
+          <span id="hud-stage-num" class="text-[11px] font-mono font-bold text-sky-300">TALLER ACTIVO</span>
+        </div>
+
+        <div>
+          <div id="hud-country" class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">ALDEA DE SANTA • POLO NORTE</div>
+          <div id="hud-city" class="text-lg md:text-[1.3rem] xl:text-[1.45rem] font-black text-white tracking-wide leading-tight mt-0.5">ALISTANDO TRINEO Y REGALOS</div>
+          <div id="hud-en-route-row" class="mt-1.5 flex items-center gap-1.5 text-[11px] xl:text-xs font-bold text-amber-300">
+            <span class="uppercase tracking-wider text-gray-400">En camino a:</span>
+            <span id="hud-next-dest" class="truncate">KIRITIMATI, KIRIBATI</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-black/50 border border-white/10 rounded-xl p-2 xl:p-2.5">
+            <div id="left-metric-label" class="text-[9px] font-bold text-gray-400 uppercase">Despegue Oficial</div>
+            <div id="hud-local-time" class="text-xs md:text-sm xl:text-[15px] font-hud font-bold text-sky-300 mt-0.5">24 DIC • 00:00</div>
+          </div>
+          <div class="bg-black/50 border border-white/10 rounded-xl p-2 xl:p-2.5">
+            <div id="local-metric-label" class="text-[9px] font-bold text-gray-400 uppercase">Avance Duendes</div>
+            <div id="hud-local-metric" class="text-xs md:text-sm xl:text-[15px] font-hud font-bold text-emerald-400 mt-0.5">0.00% Listo</div>
+          </div>
+        </div>
+
+        <div class="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs overflow-hidden">
+          <div id="prep-rotating-slot" class="status-fade flex items-center justify-between text-gray-200 font-semibold">
+            <span id="prep-slot-left" class="truncate">🧝 Duendes: Armado y envoltura de regalos</span>
+            <span id="prep-slot-right" class="text-amber-300 font-bold text-[10px] flex-shrink-0 ml-2">EN TALLER</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Contador Sincronizado de Regalos -->
+      <div class="tv-glass rounded-2xl px-4 py-5 md:py-6 xl:px-5 xl:py-7 flex items-center space-x-4 pointer-events-auto border-b-2 border-b-amber-400 shadow-2xl flex-none">
+        <div class="w-14 h-14 xl:w-16 xl:h-16 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-300 text-black flex items-center justify-center text-3xl xl:text-4xl shadow-lg font-black flex-shrink-0">
+          🎁
+        </div>
+        <div class="min-w-0 flex-1">
+          <div id="presents-label" class="text-xs xl:text-[13px] font-extrabold uppercase tracking-wider text-amber-300 truncate">
+            Regalos Armados (Meta: 2.1 Mil Millones)
+          </div>
+          <div id="hud-presents" class="text-2xl md:text-[2.15rem] xl:text-[2.55rem] font-hud font-black text-white tracking-wider glow-gold mt-1.5 leading-none">
+            0
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. BOLETÍN NAVIDEÑO DE 3 LÍNEAS / 195 CARACTERES -->
+      <div class="tv-glass rounded-2xl px-4 py-3.5 xl:px-5 xl:py-4 pointer-events-auto border-l-4 border-l-red-500 shadow-2xl flex flex-col justify-center gap-2 flex-none">
+        <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+          <span class="bg-red-600 text-white text-[9px] xl:text-[10px] font-black px-2.5 py-0.5 rounded uppercase tracking-wider flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> BOLETÍN NAVIDAD PERÚ
+          </span>
+          <span id="bulletin-counter" class="text-[10px] font-mono text-gray-400">EN VIVO • 1/6</span>
+        </div>
+        <div id="peru-ticker-viewport" class="relative flex items-center overflow-hidden min-h-[3.9rem] xl:min-h-[4.35rem]">
+          <p id="peru-ticker-text" class="status-fade w-full text-xs md:text-[13.5px] xl:text-[15px] font-semibold text-gray-100 leading-snug line-clamp-3">
+            🎅 Santa y sus duendes alistan el trineo, el traje y millones de regalos en el Polo Norte antes del 24 de diciembre.
+          </p>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- COLUMNA DERECHA -->
+    <div class="flex flex-col justify-between items-end pointer-events-none flex-1 pl-4">
+      
+      <!-- Hora Oficial Perú -->
+      <div class="tv-glass rounded-2xl px-5 py-3.5 flex items-center pointer-events-auto border-t-2 border-red-500 shadow-2xl">
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-rose-400 flex items-center gap-1.5">
+            🇵🇪 Hora Oficial Perú
+          </div>
+          <div id="hud-peru-time" class="text-xl md:text-[1.65rem] font-hud font-black text-white tracking-wider leading-tight mt-0.5">00:00:00</div>
+        </div>
+      </div>
+
+      <!-- Único Botón Inferior Derecho: Playlist HTML5 de 4 Pistas -->
+      <div class="tv-glass rounded-2xl p-2 pointer-events-auto shadow-2xl">
+        <button id="ctrl-audio" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition text-white flex items-center gap-2 cursor-pointer">
+          <span id="audio-icon">🔇</span>
+          <span id="audio-state-text">Música Off</span>
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. CONEXIÓN EN VIVO CON GOOGLE SHEETS CSV + RESPALDO AUTOMÁTICO
+       ========================================================================= */
+    const GOOGLE_SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRSQoI9x_wCcpaV81MZbunWLztLU8_CjkqQcBi90hmOQ6SSGxZtBSbYhrYNITXwXm79DPxw9VhmdWSq/pub?gid=0&single=true&output=csv";
+
+    const FALLBACK_TICKER_MESSAGES = [
+      "🎅 Santa y sus duendes alistan el trineo, el traje, las galletas con leche y millones de regalos en el Polo Norte antes del 24 de diciembre.",
+      "🎄 ¡Sigue en vivo la cuenta regresiva oficial hacia la Navidad en todo el Perú por la señal digital de Willax TV!",
+      "🏔️ Desde Cusco hasta Piura, de Lima a Iquitos: ¡comparte en el chat desde qué ciudad nos acompañas esta Navidad!",
+      "🧝 Los duendes trabajan turno completo para completar los 2,100 millones de regalos destinados a los niños del mundo.",
+      "🍫 Tradición peruana: chocolatada caliente, panetón y villancicos en familia esperando la llegada de la Nochebuena.",
+      "🎶 Activa el sonido abajo a la derecha para disfrutar de la playlist navideña continua las 24 horas del día."
+    ];
+
+    let activeTickerMessages = [...FALLBACK_TICKER_MESSAGES];
+    let tickerIdx = 0;
+
+    function parseCSVRows(csvText) {
+      const rows = [];
+      let currentRow = [];
+      let currentVal = '';
+      let insideQuotes = false;
+
+      for (let i = 0; i < csvText.length; i++) {
+        const char = csvText[i];
+        const nextChar = csvText[i + 1];
+
+        if (char === '"') {
+          if (insideQuotes && nextChar === '"') {
+            currentVal += '"';
+            i++;
+          } else {
+            insideQuotes = !insideQuotes;
+          }
+        } else if (char === ',' && !insideQuotes) {
+          currentRow.push(currentVal.trim());
+          currentVal = '';
+        } else if ((char === '\n' || (char === '\r' && nextChar === '\n')) && !insideQuotes) {
+          if (char === '\r') i++;
+          currentRow.push(currentVal.trim());
+          rows.push(currentRow);
+          currentRow = [];
+          currentVal = '';
+        } else {
+          currentVal += char;
+        }
+      }
+      if (currentVal.length > 0 || currentRow.length > 0) {
+        currentRow.push(currentVal.trim());
+        rows.push(currentRow);
+      }
+      return rows;
+    }
+
+    let bulletinNextTimer = null;
+
+    function renderBulletinMessage(index) {
+      const tickerEl = document.getElementById('peru-ticker-text');
+      const counterEl = document.getElementById('bulletin-counter');
+      if (!tickerEl || activeTickerMessages.length === 0) return;
+
+      clearTimeout(bulletinNextTimer);
+
+      let text = activeTickerMessages[index];
+      if (text.length > 195) {
+        text = text.substring(0, 192).trim() + '...';
+      }
+
+      tickerEl.textContent = text;
+      if (counterEl) counterEl.textContent = `EN VIVO • ${index + 1}/${activeTickerMessages.length}`;
+
+      bulletinNextTimer = setTimeout(() => {
+        tickerEl.style.opacity = '0';
+        setTimeout(() => {
+          tickerIdx = (tickerIdx + 1) % activeTickerMessages.length;
+          renderBulletinMessage(tickerIdx);
+          tickerEl.style.opacity = '1';
+        }, 420);
+      }, 11000);
+    }
+
+    async function syncGoogleSheetsBulletin() {
+      try {
+        const response = await fetch(GOOGLE_SHEETS_CSV_URL, { cache: 'no-store' });
+        if (!response.ok) return;
+
+        const csvText = await response.text();
+        const parsedRows = parseCSVRows(csvText);
+
+        const extracted = parsedRows
+          .map(r => (r[0] || '').trim())
+          .filter(txt => txt.length > 2 && !['mensaje', 'mensajes', 'texto', 'boletin', 'boletín', 'titular'].includes(txt.toLowerCase()));
+
+        if (extracted.length > 0) {
+          const isFirstSync = JSON.stringify(activeTickerMessages) === JSON.stringify(FALLBACK_TICKER_MESSAGES);
+          activeTickerMessages = extracted;
+          if (tickerIdx >= activeTickerMessages.length) {
+            tickerIdx = 0;
+          }
+          if (isFirstSync) {
+            renderBulletinMessage(tickerIdx);
+          }
+        }
+      } catch (err) {
+        // Mantiene mensajes activos si hay restricción de red en el entorno
+      }
+    }
+
+    renderBulletinMessage(0);
+    syncGoogleSheetsBulletin();
+    setInterval(syncGoogleSheetsBulletin, 180000);
+
+    /* =========================================================================
+       2. 195 PAÍSES RECONOCIDOS Y CÁLCULO EXACTO DE NAVIDAD (25 DIC 00:00 LOCAL)
+       ========================================================================= */
+    const WAYPOINTS = [
+      { city: "KIRITIMATI", country: "KIRIBATI (UTC+14)", lat: 1.8721, lon: -157.3631, timeZone: "Pacific/Kiritimati", utcOffset: 14.0 },
+      { city: "APIA", country: "SAMOA (UTC+13)", lat: -13.8507, lon: -171.7514, timeZone: "Pacific/Apia", utcOffset: 13.0 },
+      { city: "NUKU'ALOFA", country: "TONGA (UTC+13)", lat: -21.1394, lon: -175.2049, timeZone: "Pacific/Tongatapu", utcOffset: 13.0 },
+      { city: "AUCKLAND", country: "NUEVA ZELANDA (UTC+13)", lat: -36.8485, lon: 174.7633, timeZone: "Pacific/Auckland", utcOffset: 13.0 },
+      { city: "SUVA", country: "FIYI (UTC+12)", lat: -18.1248, lon: 178.4501, timeZone: "Pacific/Fiji", utcOffset: 12.0 },
+      { city: "FUNAFUTI", country: "TUVALU (UTC+12)", lat: -8.5211, lon: 179.1962, timeZone: "Pacific/Funafuti", utcOffset: 12.0 },
+      { city: "YAREN", country: "NAURU (UTC+12)", lat: -0.5477, lon: 166.9209, timeZone: "Pacific/Nauru", utcOffset: 12.0 },
+      { city: "MAJURO", country: "ISLAS MARSHALL (UTC+12)", lat: 7.1164, lon: 171.1858, timeZone: "Pacific/Majuro", utcOffset: 12.0 },
+      { city: "SÍDNEY", country: "AUSTRALIA (UTC+11)", lat: -33.8688, lon: 151.2093, timeZone: "Australia/Sydney", utcOffset: 11.0 },
+      { city: "HONIARA", country: "ISLAS SALOMÓN (UTC+11)", lat: -9.4456, lon: 159.9729, timeZone: "Pacific/Guadalcanal", utcOffset: 11.0 },
+      { city: "PORT VILA", country: "VANUATU (UTC+11)", lat: -17.7333, lon: 168.3273, timeZone: "Pacific/Efate", utcOffset: 11.0 },
+      { city: "PALIKIR", country: "MICRONESIA (UTC+11)", lat: 6.9248, lon: 158.1611, timeZone: "Pacific/Pohnpei", utcOffset: 11.0 },
+      { city: "PORT MORESBY", country: "PAPÚA NUEVA GUINEA (UTC+10)", lat: -9.4438, lon: 147.1803, timeZone: "Pacific/Port_Moresby", utcOffset: 10.0 },
+      { city: "TOKIO", country: "JAPÓN (UTC+9)", lat: 35.6762, lon: 139.6503, timeZone: "Asia/Tokyo", utcOffset: 9.0 },
+      { city: "SEÚL", country: "COREA DEL SUR (UTC+9)", lat: 37.5665, lon: 126.978, timeZone: "Asia/Seoul", utcOffset: 9.0 },
+      { city: "PYONGYANG", country: "COREA DEL NORTE (UTC+9)", lat: 39.0392, lon: 125.7625, timeZone: "Asia/Pyongyang", utcOffset: 9.0 },
+      { city: "DILI", country: "TIMOR ORIENTAL (UTC+9)", lat: -8.5569, lon: 125.5603, timeZone: "Asia/Dili", utcOffset: 9.0 },
+      { city: "NGERULMUD", country: "PALAOS (UTC+9)", lat: 7.5006, lon: 134.6242, timeZone: "Pacific/Palau", utcOffset: 9.0 },
+      { city: "PEKÍN", country: "CHINA (UTC+8)", lat: 39.9042, lon: 116.4074, timeZone: "Asia/Shanghai", utcOffset: 8.0 },
+      { city: "MANILA", country: "FILIPINAS (UTC+8)", lat: 14.5995, lon: 120.9842, timeZone: "Asia/Manila", utcOffset: 8.0 },
+      { city: "SINGAPUR", country: "SINGAPUR (UTC+8)", lat: 1.3521, lon: 103.8198, timeZone: "Asia/Singapore", utcOffset: 8.0 },
+      { city: "KUALA LUMPUR", country: "MALASIA (UTC+8)", lat: 3.139, lon: 101.6869, timeZone: "Asia/Kuala_Lumpur", utcOffset: 8.0 },
+      { city: "BANDAR SERI BEGAWAN", country: "BRUNÉI (UTC+8)", lat: 4.9031, lon: 114.9398, timeZone: "Asia/Brunei", utcOffset: 8.0 },
+      { city: "ULÁN BATOR", country: "MONGOLIA (UTC+8)", lat: 47.8864, lon: 106.9057, timeZone: "Asia/Ulaanbaatar", utcOffset: 8.0 },
+      { city: "YAKARTA", country: "INDONESIA (UTC+7)", lat: -6.2088, lon: 106.8456, timeZone: "Asia/Jakarta", utcOffset: 7.0 },
+      { city: "BANGKOK", country: "TAILANDIA (UTC+7)", lat: 13.7563, lon: 100.5018, timeZone: "Asia/Bangkok", utcOffset: 7.0 },
+      { city: "HANÓI", country: "VIETNAM (UTC+7)", lat: 21.0285, lon: 105.8542, timeZone: "Asia/Ho_Chi_Minh", utcOffset: 7.0 },
+      { city: "NOM PEN", country: "CAMBOYA (UTC+7)", lat: 11.5564, lon: 104.9282, timeZone: "Asia/Phnom_Penh", utcOffset: 7.0 },
+      { city: "VIENTIÁN", country: "LAOS (UTC+7)", lat: 17.9757, lon: 102.6331, timeZone: "Asia/Vientiane", utcOffset: 7.0 },
+      { city: "NAYPYIDAW", country: "MYANMAR (UTC+6:30)", lat: 19.7633, lon: 96.0785, timeZone: "Asia/Yangon", utcOffset: 6.5 },
+      { city: "DACA", country: "BANGLADÉS (UTC+6)", lat: 23.8103, lon: 90.4125, timeZone: "Asia/Dhaka", utcOffset: 6.0 },
+      { city: "TIMBU", country: "BUTÁN (UTC+6)", lat: 27.4728, lon: 89.639, timeZone: "Asia/Thimphu", utcOffset: 6.0 },
+      { city: "BISHKEK", country: "KIRGUISTÁN (UTC+6)", lat: 42.8746, lon: 74.5698, timeZone: "Asia/Bishkek", utcOffset: 6.0 },
+      { city: "KATMANDÚ", country: "NEPAL (UTC+5:45)", lat: 27.7172, lon: 85.324, timeZone: "Asia/Kathmandu", utcOffset: 5.75 },
+      { city: "NUEVA DELHI", country: "INDIA (UTC+5:30)", lat: 28.6139, lon: 77.209, timeZone: "Asia/Kolkata", utcOffset: 5.5 },
+      { city: "COLOMBO", country: "SRI LANKA (UTC+5:30)", lat: 6.9271, lon: 79.8612, timeZone: "Asia/Colombo", utcOffset: 5.5 },
+      { city: "ISLAMABAD", country: "PAKISTÁN (UTC+5)", lat: 33.6844, lon: 73.0479, timeZone: "Asia/Karachi", utcOffset: 5.0 },
+      { city: "ASTANÁ", country: "KAZAJISTÁN (UTC+5)", lat: 51.1694, lon: 71.4491, timeZone: "Asia/Almaty", utcOffset: 5.0 },
+      { city: "TASKENT", country: "UZBEKISTÁN (UTC+5)", lat: 41.2995, lon: 69.2401, timeZone: "Asia/Tashkent", utcOffset: 5.0 },
+      { city: "DUSAMBÉ", country: "TAYIKISTÁN (UTC+5)", lat: 38.5598, lon: 68.787, timeZone: "Asia/Dushanbe", utcOffset: 5.0 },
+      { city: "ASJABAD", country: "TURKMENISTÁN (UTC+5)", lat: 37.9601, lon: 58.3261, timeZone: "Asia/Ashgabat", utcOffset: 5.0 },
+      { city: "MALÉ", country: "MALDIVAS (UTC+5)", lat: 4.1755, lon: 73.5093, timeZone: "Indian/Maldives", utcOffset: 5.0 },
+      { city: "KABUL", country: "AFGANISTÁN (UTC+4:30)", lat: 34.5553, lon: 69.2075, timeZone: "Asia/Kabul", utcOffset: 4.5 },
+      { city: "DUBÁI", country: "EMIRATOS ÁRABES UNIDOS (UTC+4)", lat: 25.2048, lon: 55.2708, timeZone: "Asia/Dubai", utcOffset: 4.0 },
+      { city: "MASCATE", country: "OMÁN (UTC+4)", lat: 23.588, lon: 58.3829, timeZone: "Asia/Muscat", utcOffset: 4.0 },
+      { city: "BAKÚ", country: "AZERBAIYÁN (UTC+4)", lat: 40.4093, lon: 49.8671, timeZone: "Asia/Baku", utcOffset: 4.0 },
+      { city: "EREVÁN", country: "ARMENIA (UTC+4)", lat: 40.1792, lon: 44.4991, timeZone: "Asia/Yerevan", utcOffset: 4.0 },
+      { city: "TIFLIS", country: "GEORGIA (UTC+4)", lat: 41.7151, lon: 44.8271, timeZone: "Asia/Tbilisi", utcOffset: 4.0 },
+      { city: "PORT LOUIS", country: "MAURICIO (UTC+4)", lat: -20.1609, lon: 57.5012, timeZone: "Indian/Mauritius", utcOffset: 4.0 },
+      { city: "VICTORIA", country: "SEYCHELLES (UTC+4)", lat: -4.6191, lon: 55.4513, timeZone: "Indian/Mahe", utcOffset: 4.0 },
+      { city: "TEHERÁN", country: "IRÁN (UTC+3:30)", lat: 35.6892, lon: 51.389, timeZone: "Asia/Tehran", utcOffset: 3.5 },
+      { city: "MOSCÚ", country: "RUSIA (UTC+3)", lat: 55.7558, lon: 37.6173, timeZone: "Europe/Moscow", utcOffset: 3.0 },
+      { city: "ESTAMBUL", country: "TURQUÍA (UTC+3)", lat: 41.0082, lon: 28.9784, timeZone: "Europe/Istanbul", utcOffset: 3.0 },
+      { city: "RIAD", country: "ARABIA SAUDITA (UTC+3)", lat: 24.7136, lon: 46.6753, timeZone: "Asia/Riyadh", utcOffset: 3.0 },
+      { city: "BAGDAD", country: "IRAK (UTC+3)", lat: 33.3152, lon: 44.3661, timeZone: "Asia/Baghdad", utcOffset: 3.0 },
+      { city: "KUWAIT", country: "KUWAIT (UTC+3)", lat: 29.3759, lon: 47.9774, timeZone: "Asia/Kuwait", utcOffset: 3.0 },
+      { city: "DOHA", country: "CATAR (UTC+3)", lat: 25.2854, lon: 51.531, timeZone: "Asia/Qatar", utcOffset: 3.0 },
+      { city: "MANAMA", country: "BARÉIN (UTC+3)", lat: 26.2285, lon: 50.586, timeZone: "Asia/Bahrain", utcOffset: 3.0 },
+      { city: "SANÁ", country: "YEMEN (UTC+3)", lat: 15.3694, lon: 44.191, timeZone: "Asia/Aden", utcOffset: 3.0 },
+      { city: "AMÁN", country: "JORDANIA (UTC+3)", lat: 31.9454, lon: 35.9284, timeZone: "Asia/Amman", utcOffset: 3.0 },
+      { city: "DAMASCO", country: "SIRIA (UTC+3)", lat: 33.5138, lon: 36.2765, timeZone: "Asia/Damascus", utcOffset: 3.0 },
+      { city: "MINSK", country: "BIELORRUSIA (UTC+3)", lat: 53.9006, lon: 27.559, timeZone: "Europe/Minsk", utcOffset: 3.0 },
+      { city: "NAIROBI", country: "KENIA (UTC+3)", lat: -1.2921, lon: 36.8219, timeZone: "Africa/Nairobi", utcOffset: 3.0 },
+      { city: "ADÍS ABEBA", country: "ETIOPÍA (UTC+3)", lat: 8.9806, lon: 38.7578, timeZone: "Africa/Addis_Ababa", utcOffset: 3.0 },
+      { city: "DODOMA", country: "TANZANIA (UTC+3)", lat: -6.163, lon: 35.7516, timeZone: "Africa/Dar_es_Salaam", utcOffset: 3.0 },
+      { city: "KAMPALA", country: "UGANDA (UTC+3)", lat: 0.3476, lon: 32.5825, timeZone: "Africa/Kampala", utcOffset: 3.0 },
+      { city: "MOGADISCIO", country: "SOMALIA (UTC+3)", lat: 2.0469, lon: 45.3182, timeZone: "Africa/Mogadishu", utcOffset: 3.0 },
+      { city: "YIBUTI", country: "YIBUTI (UTC+3)", lat: 11.5721, lon: 43.1456, timeZone: "Africa/Djibouti", utcOffset: 3.0 },
+      { city: "ASMARA", country: "ERITREA (UTC+3)", lat: 15.3229, lon: 38.9251, timeZone: "Africa/Asmara", utcOffset: 3.0 },
+      { city: "ANTANANARIVO", country: "MADAGASCAR (UTC+3)", lat: -18.8792, lon: 47.5079, timeZone: "Indian/Antananarivo", utcOffset: 3.0 },
+      { city: "MORONI", country: "COMORAS (UTC+3)", lat: -11.7172, lon: 43.2473, timeZone: "Indian/Comoro", utcOffset: 3.0 },
+      { city: "EL CAIRO", country: "EGIPTO (UTC+2)", lat: 30.0444, lon: 31.2357, timeZone: "Africa/Cairo", utcOffset: 2.0 },
+      { city: "KIEV", country: "UCRANIA (UTC+2)", lat: 50.4501, lon: 30.5234, timeZone: "Europe/Kyiv", utcOffset: 2.0 },
+      { city: "ATENAS", country: "GRECIA (UTC+2)", lat: 37.9838, lon: 23.7275, timeZone: "Europe/Athens", utcOffset: 2.0 },
+      { city: "BUCAREST", country: "RUMANIA (UTC+2)", lat: 44.4268, lon: 26.1025, timeZone: "Europe/Bucharest", utcOffset: 2.0 },
+      { city: "SOFÍA", country: "BULGARIA (UTC+2)", lat: 42.6977, lon: 23.3219, timeZone: "Europe/Sofia", utcOffset: 2.0 },
+      { city: "HELSINKI", country: "FINLANDIA (UTC+2)", lat: 60.1699, lon: 24.9384, timeZone: "Europe/Helsinki", utcOffset: 2.0 },
+      { city: "TALLIN", country: "ESTONIA (UTC+2)", lat: 59.437, lon: 24.7536, timeZone: "Europe/Tallinn", utcOffset: 2.0 },
+      { city: "RIGA", country: "LETONIA (UTC+2)", lat: 56.9496, lon: 24.1052, timeZone: "Europe/Riga", utcOffset: 2.0 },
+      { city: "VILNA", country: "LITUANIA (UTC+2)", lat: 54.6872, lon: 25.2797, timeZone: "Europe/Vilnius", utcOffset: 2.0 },
+      { city: "CHISINÁU", country: "MOLDAVIA (UTC+2)", lat: 47.0105, lon: 28.8638, timeZone: "Europe/Chisinau", utcOffset: 2.0 },
+      { city: "NICOSIA", country: "CHIPRE (UTC+2)", lat: 35.1856, lon: 33.3823, timeZone: "Asia/Nicosia", utcOffset: 2.0 },
+      { city: "BEIRUT", country: "LÍBANO (UTC+2)", lat: 33.8938, lon: 35.5018, timeZone: "Asia/Beirut", utcOffset: 2.0 },
+      { city: "JERUSALÉN", country: "ISRAEL (UTC+2)", lat: 31.7683, lon: 35.2137, timeZone: "Asia/Jerusalem", utcOffset: 2.0 },
+      { city: "RAMALA", country: "PALESTINA (UTC+2)", lat: 31.9038, lon: 35.2034, timeZone: "Asia/Hebron", utcOffset: 2.0 },
+      { city: "PRETORIA", country: "SUDÁFRICA (UTC+2)", lat: -25.7479, lon: 28.2293, timeZone: "Africa/Johannesburg", utcOffset: 2.0 },
+      { city: "HARARE", country: "ZIMBABUE (UTC+2)", lat: -17.8252, lon: 31.0335, timeZone: "Africa/Harare", utcOffset: 2.0 },
+      { city: "LUSAKA", country: "ZAMBIA (UTC+2)", lat: -15.3875, lon: 28.3228, timeZone: "Africa/Lusaka", utcOffset: 2.0 },
+      { city: "MAPUTO", country: "MOZAMBIQUE (UTC+2)", lat: -25.9692, lon: 32.5732, timeZone: "Africa/Maputo", utcOffset: 2.0 },
+      { city: "LILONGÜE", country: "MALAUÍ (UTC+2)", lat: -13.9626, lon: 33.7741, timeZone: "Africa/Blantyre", utcOffset: 2.0 },
+      { city: "GABORONE", country: "BOTSUANA (UTC+2)", lat: -24.6282, lon: 25.9231, timeZone: "Africa/Gaborone", utcOffset: 2.0 },
+      { city: "WINDHOEK", country: "NAMIBIA (UTC+2)", lat: -22.5609, lon: 17.0658, timeZone: "Africa/Windhoek", utcOffset: 2.0 },
+      { city: "MASERU", country: "LESOTO (UTC+2)", lat: -29.3151, lon: 27.4869, timeZone: "Africa/Maseru", utcOffset: 2.0 },
+      { city: "MBABANE", country: "ESUATINI (UTC+2)", lat: -26.3054, lon: 31.1367, timeZone: "Africa/Mbabane", utcOffset: 2.0 },
+      { city: "KIGALI", country: "RUANDA (UTC+2)", lat: -1.9441, lon: 30.0619, timeZone: "Africa/Kigali", utcOffset: 2.0 },
+      { city: "GITEGA", country: "BURUNDI (UTC+2)", lat: -3.4264, lon: 29.9308, timeZone: "Africa/Bujumbura", utcOffset: 2.0 },
+      { city: "JARTUM", country: "SUDÁN (UTC+2)", lat: 15.5007, lon: 32.5599, timeZone: "Africa/Khartoum", utcOffset: 2.0 },
+      { city: "YUBA", country: "SUDÁN DEL SUR (UTC+2)", lat: 4.8594, lon: 31.5713, timeZone: "Africa/Juba", utcOffset: 2.0 },
+      { city: "TRÍPOLI", country: "LIBIA (UTC+2)", lat: 32.8872, lon: 13.1913, timeZone: "Africa/Tripoli", utcOffset: 2.0 },
+      { city: "ROMA", country: "ITALIA (UTC+1)", lat: 41.9028, lon: 12.4964, timeZone: "Europe/Rome", utcOffset: 1.0 },
+      { city: "CIUDAD DEL VATICANO", country: "VATICANO (UTC+1)", lat: 41.9029, lon: 12.4534, timeZone: "Europe/Vatican", utcOffset: 1.0 },
+      { city: "SAN MARINO", country: "SAN MARINO (UTC+1)", lat: 43.9424, lon: 12.4578, timeZone: "Europe/San_Marino", utcOffset: 1.0 },
+      { city: "PARÍS", country: "FRANCIA (UTC+1)", lat: 48.8566, lon: 2.3522, timeZone: "Europe/Paris", utcOffset: 1.0 },
+      { city: "MÓNACO", country: "MÓNACO (UTC+1)", lat: 43.7384, lon: 7.4246, timeZone: "Europe/Monaco", utcOffset: 1.0 },
+      { city: "MADRID", country: "ESPAÑA (UTC+1)", lat: 40.4168, lon: -3.7038, timeZone: "Europe/Madrid", utcOffset: 1.0 },
+      { city: "ANDORRA LA VIEJA", country: "ANDORRA (UTC+1)", lat: 42.5063, lon: 1.5218, timeZone: "Europe/Andorra", utcOffset: 1.0 },
+      { city: "BERLÍN", country: "ALEMANIA (UTC+1)", lat: 52.52, lon: 13.405, timeZone: "Europe/Berlin", utcOffset: 1.0 },
+      { city: "ÁMSTERDAM", country: "PAÍSES BAJOS (UTC+1)", lat: 52.3676, lon: 4.9041, timeZone: "Europe/Amsterdam", utcOffset: 1.0 },
+      { city: "BRUSELAS", country: "BÉLGICA (UTC+1)", lat: 50.8503, lon: 4.3517, timeZone: "Europe/Brussels", utcOffset: 1.0 },
+      { city: "LUXEMBURGO", country: "LUXEMBURGO (UTC+1)", lat: 49.6116, lon: 6.1319, timeZone: "Europe/Luxembourg", utcOffset: 1.0 },
+      { city: "BERNA", country: "SUIZA (UTC+1)", lat: 46.948, lon: 7.4474, timeZone: "Europe/Zurich", utcOffset: 1.0 },
+      { city: "VADUZ", country: "LIECHTENSTEIN (UTC+1)", lat: 47.141, lon: 9.5209, timeZone: "Europe/Vaduz", utcOffset: 1.0 },
+      { city: "VIENA", country: "AUSTRIA (UTC+1)", lat: 48.2082, lon: 16.3738, timeZone: "Europe/Vienna", utcOffset: 1.0 },
+      { city: "PRAGA", country: "REPÚBLICA CHECA (UTC+1)", lat: 50.0755, lon: 14.4378, timeZone: "Europe/Prague", utcOffset: 1.0 },
+      { city: "BRATISLAVA", country: "ESLOVAQUIA (UTC+1)", lat: 48.1486, lon: 17.1077, timeZone: "Europe/Bratislava", utcOffset: 1.0 },
+      { city: "VARSOVIA", country: "POLONIA (UTC+1)", lat: 52.2297, lon: 21.0122, timeZone: "Europe/Warsaw", utcOffset: 1.0 },
+      { city: "BUDAPEST", country: "HUNGRÍA (UTC+1)", lat: 47.4979, lon: 19.0402, timeZone: "Europe/Budapest", utcOffset: 1.0 },
+      { city: "ESTOCOLMO", country: "SUECIA (UTC+1)", lat: 59.3293, lon: 18.0686, timeZone: "Europe/Stockholm", utcOffset: 1.0 },
+      { city: "OSLO", country: "NORUEGA (UTC+1)", lat: 59.9139, lon: 10.7522, timeZone: "Europe/Oslo", utcOffset: 1.0 },
+      { city: "COPENHAGUE", country: "DINAMARCA (UTC+1)", lat: 55.6761, lon: 12.5683, timeZone: "Europe/Copenhagen", utcOffset: 1.0 },
+      { city: "LIUBLIANA", country: "ESLOVENIA (UTC+1)", lat: 46.0569, lon: 14.5058, timeZone: "Europe/Ljubljana", utcOffset: 1.0 },
+      { city: "ZAGREB", country: "CROACIA (UTC+1)", lat: 45.815, lon: 15.9819, timeZone: "Europe/Zagreb", utcOffset: 1.0 },
+      { city: "SARAJEVO", country: "BOSNIA Y HERZEGOVINA (UTC+1)", lat: 43.8563, lon: 18.4131, timeZone: "Europe/Sarajevo", utcOffset: 1.0 },
+      { city: "BELGRADO", country: "SERBIA (UTC+1)", lat: 44.7866, lon: 20.4489, timeZone: "Europe/Belgrade", utcOffset: 1.0 },
+      { city: "PODGORICA", country: "MONTENEGRO (UTC+1)", lat: 42.4304, lon: 19.2594, timeZone: "Europe/Podgorica", utcOffset: 1.0 },
+      { city: "TIRANA", country: "ALBANIA (UTC+1)", lat: 41.3275, lon: 19.8187, timeZone: "Europe/Tirane", utcOffset: 1.0 },
+      { city: "SKOPIE", country: "MACEDONIA DEL NORTE (UTC+1)", lat: 41.9973, lon: 21.428, timeZone: "Europe/Skopje", utcOffset: 1.0 },
+      { city: "LA VALETA", country: "MALTA (UTC+1)", lat: 35.8989, lon: 14.5146, timeZone: "Europe/Malta", utcOffset: 1.0 },
+      { city: "TÚNEZ", country: "TÚNEZ (UTC+1)", lat: 36.8065, lon: 10.1815, timeZone: "Africa/Tunis", utcOffset: 1.0 },
+      { city: "ARGEL", country: "ARGELIA (UTC+1)", lat: 36.7538, lon: 3.0588, timeZone: "Africa/Algiers", utcOffset: 1.0 },
+      { city: "RABAT", country: "MARRUECOS (UTC+1)", lat: 34.0209, lon: -6.8416, timeZone: "Africa/Casablanca", utcOffset: 1.0 },
+      { city: "ABUYA", country: "NIGERIA (UTC+1)", lat: 9.0765, lon: 7.3986, timeZone: "Africa/Lagos", utcOffset: 1.0 },
+      { city: "YAUENDÉ", country: "CAMERÚN (UTC+1)", lat: 3.848, lon: 11.5021, timeZone: "Africa/Douala", utcOffset: 1.0 },
+      { city: "KINSHASA", country: "R. D. DEL CONGO (UTC+1)", lat: -4.4419, lon: 15.2663, timeZone: "Africa/Kinshasa", utcOffset: 1.0 },
+      { city: "BRAZZAVILLE", country: "REPÚBLICA DEL CONGO (UTC+1)", lat: -4.2634, lon: 15.2429, timeZone: "Africa/Brazzaville", utcOffset: 1.0 },
+      { city: "LUANDA", country: "ANGOLA (UTC+1)", lat: -8.839, lon: 13.2894, timeZone: "Africa/Luanda", utcOffset: 1.0 },
+      { city: "LIBREVILLE", country: "GABÓN (UTC+1)", lat: 0.4162, lon: 9.4673, timeZone: "Africa/Libreville", utcOffset: 1.0 },
+      { city: "MALABO", country: "GUINEA ECUATORIAL (UTC+1)", lat: 3.7504, lon: 8.7371, timeZone: "Africa/Malabo", utcOffset: 1.0 },
+      { city: "YAMENA", country: "CHAD (UTC+1)", lat: 12.1348, lon: 15.0557, timeZone: "Africa/Ndjamena", utcOffset: 1.0 },
+      { city: "NIAMEY", country: "NÍGER (UTC+1)", lat: 13.5116, lon: 2.1254, timeZone: "Africa/Niamey", utcOffset: 1.0 },
+      { city: "PORTO-NOVO", country: "BENÍN (UTC+1)", lat: 6.4969, lon: 2.6289, timeZone: "Africa/Porto-Novo", utcOffset: 1.0 },
+      { city: "BANGUI", country: "REPÚBLICA CENTROAFRICANA (UTC+1)", lat: 4.3947, lon: 18.5582, timeZone: "Africa/Bangui", utcOffset: 1.0 },
+      { city: "LONDRES", country: "REINO UNIDO (UTC+0)", lat: 51.5074, lon: -0.1278, timeZone: "Europe/London", utcOffset: 0.0 },
+      { city: "DUBLÍN", country: "IRLANDA (UTC+0)", lat: 53.3498, lon: -6.2603, timeZone: "Europe/Dublin", utcOffset: 0.0 },
+      { city: "LISBOA", country: "PORTUGAL (UTC+0)", lat: 38.7223, lon: -9.1393, timeZone: "Europe/Lisbon", utcOffset: 0.0 },
+      { city: "REIKIAVIK", country: "ISLANDIA (UTC+0)", lat: 64.1466, lon: -21.9426, timeZone: "Atlantic/Reykjavik", utcOffset: 0.0 },
+      { city: "ACRA", country: "GHANA (UTC+0)", lat: 5.6037, lon: -0.187, timeZone: "Africa/Accra", utcOffset: 0.0 },
+      { city: "DAKAR", country: "SENEGAL (UTC+0)", lat: 14.7167, lon: -17.4677, timeZone: "Africa/Dakar", utcOffset: 0.0 },
+      { city: "YAMUSUKRO", country: "COSTA DE MARFIL (UTC+0)", lat: 6.8276, lon: -5.2893, timeZone: "Africa/Abidjan", utcOffset: 0.0 },
+      { city: "CONAKRI", country: "GUINEA (UTC+0)", lat: 9.6412, lon: -13.5784, timeZone: "Africa/Conakry", utcOffset: 0.0 },
+      { city: "BISÁU", country: "GUINEA-BISÁU (UTC+0)", lat: 11.8817, lon: -15.6178, timeZone: "Africa/Bissau", utcOffset: 0.0 },
+      { city: "BAMAKO", country: "MALÍ (UTC+0)", lat: 12.6392, lon: -8.0029, timeZone: "Africa/Bamako", utcOffset: 0.0 },
+      { city: "NUAKCHOT", country: "MAURITANIA (UTC+0)", lat: 18.0735, lon: -15.9582, timeZone: "Africa/Nouakchott", utcOffset: 0.0 },
+      { city: "BANJUL", country: "GAMBIA (UTC+0)", lat: 13.4549, lon: -16.579, timeZone: "Africa/Banjul", utcOffset: 0.0 },
+      { city: "FREETOWN", country: "SIERRA LEONA (UTC+0)", lat: 8.4657, lon: -13.2317, timeZone: "Africa/Freetown", utcOffset: 0.0 },
+      { city: "MONROVIA", country: "LIBERIA (UTC+0)", lat: 6.3156, lon: -10.8074, timeZone: "Africa/Monrovia", utcOffset: 0.0 },
+      { city: "UAGADUGÚ", country: "BURKINA FASO (UTC+0)", lat: 12.3714, lon: -1.5197, timeZone: "Africa/Ouagadougou", utcOffset: 0.0 },
+      { city: "LOMÉ", country: "TOGO (UTC+0)", lat: 6.1725, lon: 1.2314, timeZone: "Africa/Lome", utcOffset: 0.0 },
+      { city: "SANTO TOMÉ", country: "SANTO TOMÉ Y PRÍNCIPE (UTC+0)", lat: 0.3365, lon: 6.7273, timeZone: "Africa/Sao_Tome", utcOffset: 0.0 },
+      { city: "PRAIA", country: "CABO VERDE (UTC-1)", lat: 14.933, lon: -23.5133, timeZone: "Atlantic/Cape_Verde", utcOffset: -1.0 },
+      { city: "RÍO DE JANEIRO", country: "BRASIL (UTC-3)", lat: -22.9068, lon: -43.1729, timeZone: "America/Sao_Paulo", utcOffset: -3.0 },
+      { city: "BUENOS AIRES", country: "ARGENTINA (UTC-3)", lat: -34.6037, lon: -58.3816, timeZone: "America/Argentina/Buenos_Aires", utcOffset: -3.0 },
+      { city: "MONTEVIDEO", country: "URUGUAY (UTC-3)", lat: -34.9011, lon: -56.1645, timeZone: "America/Montevideo", utcOffset: -3.0 },
+      { city: "SANTIAGO", country: "CHILE (UTC-3)", lat: -33.4489, lon: -70.6693, timeZone: "America/Santiago", utcOffset: -3.0 },
+      { city: "ASUNCIÓN", country: "PARAGUAY (UTC-3)", lat: -25.2637, lon: -57.5759, timeZone: "America/Asuncion", utcOffset: -3.0 },
+      { city: "PARAMARIBO", country: "SURINAM (UTC-3)", lat: 5.852, lon: -55.2038, timeZone: "America/Paramaribo", utcOffset: -3.0 },
+      { city: "CARACAS", country: "VENEZUELA (UTC-4)", lat: 10.4806, lon: -66.9036, timeZone: "America/Caracas", utcOffset: -4.0 },
+      { city: "LA PAZ", country: "BOLIVIA (UTC-4)", lat: -16.4897, lon: -68.1193, timeZone: "America/La_Paz", utcOffset: -4.0 },
+      { city: "GEORGETOWN", country: "GUYANA (UTC-4)", lat: 6.8013, lon: -58.1551, timeZone: "America/Guyana", utcOffset: -4.0 },
+      { city: "SANTO DOMINGO", country: "REPÚBLICA DOMINICANA (UTC-4)", lat: 18.4861, lon: -69.9312, timeZone: "America/Santo_Domingo", utcOffset: -4.0 },
+      { city: "PUERTO ESPAÑA", country: "TRINIDAD Y TOBAGO (UTC-4)", lat: 10.6918, lon: -61.2225, timeZone: "America/Port_of_Spain", utcOffset: -4.0 },
+      { city: "BRIDGETOWN", country: "BARBADOS (UTC-4)", lat: 13.1132, lon: -59.5988, timeZone: "America/Barbados", utcOffset: -4.0 },
+      { city: "CASTRIES", country: "SANTA LUCÍA (UTC-4)", lat: 14.0101, lon: -60.9875, timeZone: "America/St_Lucia", utcOffset: -4.0 },
+      { city: "SAINT GEORGE", country: "GRANADA (UTC-4)", lat: 12.0561, lon: -61.7488, timeZone: "America/Grenada", utcOffset: -4.0 },
+      { city: "KINGSTOWN", country: "SAN VICENTE Y LAS GRANADINAS (UTC-4)", lat: 13.1587, lon: -61.2248, timeZone: "America/St_Vincent", utcOffset: -4.0 },
+      { city: "SAINT JOHN'S", country: "ANTIGUA Y BARBUDA (UTC-4)", lat: 17.1274, lon: -61.8468, timeZone: "America/Antigua", utcOffset: -4.0 },
+      { city: "ROSEAU", country: "DOMINICA (UTC-4)", lat: 15.3092, lon: -61.3794, timeZone: "America/Dominica", utcOffset: -4.0 },
+      { city: "BASSETERRE", country: "SAN CRISTÓBAL Y NIEVES (UTC-4)", lat: 17.3026, lon: -62.7177, timeZone: "America/St_Kitts", utcOffset: -4.0 },
+      { city: "LIMA", country: "PERÚ (UTC-5)", lat: -12.0464, lon: -77.0428, timeZone: "America/Lima", utcOffset: -5.0 },
+      { city: "BOGOTÁ", country: "COLOMBIA (UTC-5)", lat: 4.711, lon: -74.0721, timeZone: "America/Bogota", utcOffset: -5.0 },
+      { city: "QUITO", country: "ECUADOR (UTC-5)", lat: -0.1807, lon: -78.4678, timeZone: "America/Guayaquil", utcOffset: -5.0 },
+      { city: "PANAMÁ", country: "PANAMÁ (UTC-5)", lat: 8.9824, lon: -79.5199, timeZone: "America/Panama", utcOffset: -5.0 },
+      { city: "LA HABANA", country: "CUBA (UTC-5)", lat: 23.1136, lon: -82.3666, timeZone: "America/Havana", utcOffset: -5.0 },
+      { city: "PUERTO PRÍNCIPE", country: "HAITÍ (UTC-5)", lat: 18.5944, lon: -72.3074, timeZone: "America/Port-au-Prince", utcOffset: -5.0 },
+      { city: "KINGSTON", country: "JAMAICA (UTC-5)", lat: 17.9712, lon: -76.7936, timeZone: "America/Jamaica", utcOffset: -5.0 },
+      { city: "NASSAU", country: "BAHAMAS (UTC-5)", lat: 25.0343, lon: -77.3963, timeZone: "America/Nassau", utcOffset: -5.0 },
+      { city: "OTTAWA", country: "CANADÁ (UTC-5)", lat: 45.4215, lon: -75.6972, timeZone: "America/Toronto", utcOffset: -5.0 },
+      { city: "NUEVA YORK", country: "ESTADOS UNIDOS (UTC-5)", lat: 40.7128, lon: -74.006, timeZone: "America/New_York", utcOffset: -5.0 },
+      { city: "CIUDAD DE MÉXICO", country: "MÉXICO (UTC-6)", lat: 19.4326, lon: -99.1332, timeZone: "America/Mexico_City", utcOffset: -6.0 },
+      { city: "GUATEMALA", country: "GUATEMALA (UTC-6)", lat: 14.6349, lon: -90.5069, timeZone: "America/Guatemala", utcOffset: -6.0 },
+      { city: "BELMOPÁN", country: "BELICE (UTC-6)", lat: 17.251, lon: -88.759, timeZone: "America/Belize", utcOffset: -6.0 },
+      { city: "SAN SALVADOR", country: "EL SALVADOR (UTC-6)", lat: 13.6929, lon: -89.2182, timeZone: "America/El_Salvador", utcOffset: -6.0 },
+      { city: "TEGUCIGALPA", country: "HONDURAS (UTC-6)", lat: 14.0723, lon: -87.1921, timeZone: "America/Tegucigalpa", utcOffset: -6.0 },
+      { city: "MANAGUA", country: "NICARAGUA (UTC-6)", lat: 12.115, lon: -86.2362, timeZone: "America/Managua", utcOffset: -6.0 },
+      { city: "SAN JOSÉ", country: "COSTA RICA (UTC-6)", lat: 9.9281, lon: -84.0907, timeZone: "America/Costa_Rica", utcOffset: -6.0 },
+    ];
+
+    const WORLD_CHILDREN_TARGET = 2100000000;
+
+    // Calcula el timestamp UTC exacto en que inicia el 25 de diciembre (00:00:00 local)
+    // para cada país según su huso horario (utcOffset).
+    function getChristmasEpochMs(year, utcOffsetHours) {
+      return Date.UTC(year, 11, 25, 0, 0, 0) - Math.round(utcOffsetHours * 3600000);
+    }
+
+    // Cuenta cuántos de los 195 países ya alcanzaron la medianoche del 25 de diciembre
+    function countVisitedCountries(nowMs, year) {
+      let count = 0;
+      for (let i = 0; i < WAYPOINTS.length; i++) {
+        if (nowMs >= getChristmasEpochMs(year, WAYPOINTS[i].utcOffset)) {
+          count++;
+        }
+      }
+      return count;
+    }
+
+    // Calcula la posición actual de Santa y su velocidad sincronizada con la llegada exacta
+    // al 25 de diciembre 00:00 local de cada país.
+    function computeSantaFlightState(nowMs, year) {
+      const n = WAYPOINTS.length;
+      const visitedCount = countVisitedCountries(nowMs, year);
+
+      // Primer país: Kiribati (UTC+14). Despegue oficial 30 min antes de Kiribati o cuando inicia el 24 en Perú.
+      const firstArrivalMs = getChristmasEpochMs(year, WAYPOINTS[0].utcOffset);
+      const lastArrivalMs = getChristmasEpochMs(year, WAYPOINTS[n - 1].utcOffset);
+
+      if (nowMs < firstArrivalMs) {
+        // Aún en vuelo de aproximación hacia el primer país (Kiribati)
+        const departureMs = firstArrivalMs - (3600000 * 2); // 2 horas de aproximación desde el Polo Norte
+        const t = Math.max(0, Math.min(1, (nowMs - departureMs) / (firstArrivalMs - departureMs)));
+        return {
+          currentIdx: 0,
+          nextIdx: 0,
+          progress: t,
+          visitedCount: 0,
+          isApproachingFirst: true
+        };
+      }
+
+      if (nowMs >= lastArrivalMs) {
+        // Ya completó la llegada a los 195 países
+        return {
+          currentIdx: n - 1,
+          nextIdx: n - 1,
+          progress: 1,
+          visitedCount: n,
+          isApproachingFirst: false
+        };
+      }
+
+      // Encontrar el índice del último país donde ya es Navidad y el próximo por llegar
+      let currentIdx = Math.max(0, Math.min(n - 1, visitedCount - 1));
+      let nextIdx = Math.min(n - 1, currentIdx + 1);
+
+      // Si hay varios países en el mismo huso horario, distribuir el tiempo de vuelo
+      // hacia el siguiente huso horario distinto de forma proporcional y continua
+      const curEpoch = getChristmasEpochMs(year, WAYPOINTS[currentIdx].utcOffset);
+      let nextDiffOffsetIdx = nextIdx;
+      while (nextDiffOffsetIdx < n && WAYPOINTS[nextDiffOffsetIdx].utcOffset === WAYPOINTS[currentIdx].utcOffset) {
+        nextDiffOffsetIdx++;
+      }
+
+      if (nextDiffOffsetIdx >= n) {
+        return {
+          currentIdx: n - 1,
+          nextIdx: n - 1,
+          progress: 1,
+          visitedCount,
+          isApproachingFirst: false
+        };
+      }
+
+      const nextEpoch = getChristmasEpochMs(year, WAYPOINTS[nextDiffOffsetIdx].utcOffset);
+      const zoneStartIdx = currentIdx;
+      // Retroceder al inicio del grupo del huso horario actual
+      let gStart = currentIdx;
+      while (gStart > 0 && WAYPOINTS[gStart - 1].utcOffset === WAYPOINTS[currentIdx].utcOffset) {
+        gStart--;
+      }
+      const groupCount = nextDiffOffsetIdx - gStart;
+      const zoneSpanMs = Math.max(1000, nextEpoch - curEpoch);
+      const zoneElapsedMs = Math.max(0, Math.min(zoneSpanMs, nowMs - curEpoch));
+      const zoneFraction = zoneElapsedMs / zoneSpanMs;
+
+      // Posición exacta a lo largo de los países del huso horario actual hacia el siguiente huso
+      const floatStep = zoneFraction * groupCount;
+      const stepInGroup = Math.min(groupCount - 1, Math.floor(floatStep));
+      const subProgress = floatStep - stepInGroup;
+
+      const activeFromIdx = gStart + stepInGroup;
+      const activeToIdx = Math.min(n - 1, activeFromIdx + 1);
+
+      return {
+        currentIdx: activeFromIdx,
+        nextIdx: activeToIdx,
+        progress: subProgress,
+        visitedCount,
+        isApproachingFirst: false
+      };
+    }
+
+    const PREP_STATUS_ITEMS = [
+      { left: "🧝 Duendes: Armado y envoltura de regalos", right: "EN TALLER" },
+      { left: "🛷 Trineo Willax: Patines dorados pulidos", right: "100% ÓPTIMO" },
+      { left: "🧥 Traje de Santa: Abrigo de terciopelo listo", right: "LISTO" },
+      { left: "🍪 Galletas y leche: Provisiones de vuelo", right: "CARGADAS" },
+      { left: "🦌 Escuadrón de Renos: Rodolfo y equipo", right: "PREPARADOS" },
+      { left: "🗺️ Mapa de Ruta Global: 195 países verificados", right: "VERIFICADO" }
+    ];
+
+    let prepSlotIdx = 0;
+    setInterval(() => {
+      if (isFlightActiveMode) return;
+      const slotEl = document.getElementById('prep-rotating-slot');
+      if (!slotEl) return;
+      slotEl.style.opacity = '0';
+      slotEl.style.transform = 'translateY(4px)';
+      setTimeout(() => {
+        prepSlotIdx = (prepSlotIdx + 1) % PREP_STATUS_ITEMS.length;
+        document.getElementById('prep-slot-left').textContent = PREP_STATUS_ITEMS[prepSlotIdx].left;
+        document.getElementById('prep-slot-right').textContent = PREP_STATUS_ITEMS[prepSlotIdx].right;
+        slotEl.style.opacity = '1';
+        slotEl.style.transform = 'translateY(0)';
+      }, 420);
+    }, 5500);
+
+    function getZonedDateParts(dateObj, timeZone) {
+      try {
+        const formatter = new Intl.DateTimeFormat('en-GB', {
+          timeZone: timeZone,
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+        });
+        const parts = formatter.formatToParts(dateObj);
+        let year = 2026, month = 12, day = 23, h = 0, m = 0, s = 0;
+        for (const p of parts) {
+          if (p.type === 'year') year = parseInt(p.value, 10);
+          if (p.type === 'month') month = parseInt(p.value, 10);
+          if (p.type === 'day') day = parseInt(p.value, 10);
+          if (p.type === 'hour') h = parseInt(p.value, 10) % 24;
+          if (p.type === 'minute') m = parseInt(p.value, 10);
+          if (p.type === 'second') s = parseInt(p.value, 10);
+        }
+        return {
+          year, month, day, h, m, s,
+          formatted: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+        };
+      } catch (e) {
+        return { year: 2026, month: 12, day: 23, h: 0, m: 0, s: 0, formatted: "00:00:00" };
+      }
+    }
+
+    let isFlightActiveMode = false;
+    let activeTargetYear = 2026;
+    let visitedCountriesCount = 0;
+    const CAMPAIGN_START_UTC = Date.UTC(2026, 10, 25, 5, 0, 0);
+
+    function updatePeruChristmasCountdown(nowDate) {
+      const peruNow = getZonedDateParts(nowDate, 'America/Lima');
+
+      let targetYear = peruNow.year;
+      if (peruNow.month === 12 && peruNow.day > 25) {
+        targetYear += 1;
+      }
+      activeTargetYear = targetYear;
+
+      const xmasPeruEpoch = Date.UTC(targetYear, 11, 25, 5, 0, 0);
+      const departurePeruEpoch = Date.UTC(targetYear, 11, 24, 5, 0, 0);
+      const diffMs = xmasPeruEpoch - nowDate.getTime();
+
+      const gridEl = document.getElementById('peru-xmas-grid');
+      const celebEl = document.getElementById('peru-xmas-celebration');
+      const titleEl = document.getElementById('peru-countdown-title');
+
+      if (peruNow.month === 12 && peruNow.day === 25) {
+        gridEl.classList.add('hidden');
+        celebEl.classList.remove('hidden');
+        titleEl.textContent = `NAVIDAD ${targetYear} EN PERÚ`;
+      } else {
+        gridEl.classList.remove('hidden');
+        celebEl.classList.add('hidden');
+        titleEl.textContent = `FALTA PARA NAVIDAD ${targetYear} EN PERÚ`;
+
+        const safeDiff = Math.max(0, diffMs);
+        const totalSecs = Math.floor(safeDiff / 1000);
+        const days = Math.floor(totalSecs / 86400);
+        const hours = Math.floor((totalSecs % 86400) / 3600);
+        const mins = Math.floor((totalSecs % 3600) / 60);
+        const secs = totalSecs % 60;
+
+        document.getElementById('xmas-days').textContent = String(days).padStart(2, '0');
+        document.getElementById('xmas-hours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('xmas-mins').textContent = String(mins).padStart(2, '0');
+        document.getElementById('xmas-secs').textContent = String(secs).padStart(2, '0');
+      }
+
+      const phaseBadge = document.getElementById('peru-day-phase');
+      if (peruNow.h >= 6 && peruNow.h < 12) phaseBadge.textContent = "Mañana en Lima";
+      else if (peruNow.h >= 12 && peruNow.h < 18) phaseBadge.textContent = "Tarde en Lima";
+      else if (peruNow.h >= 18 && peruNow.h <= 23) phaseBadge.textContent = "Noche en Lima";
+      else phaseBadge.textContent = "Madrugada en Lima";
+
+      const flightState = computeSantaFlightState(nowDate.getTime(), targetYear);
+      visitedCountriesCount = flightState.visitedCount;
+      isFlightActiveMode = (peruNow.month === 12 && (peruNow.day === 24 || peruNow.day === 25));
+
+      const missionBadge = document.getElementById('mission-badge');
+      const stageNum = document.getElementById('hud-stage-num');
+      const leftMetricLabel = document.getElementById('left-metric-label');
+      const localMetricLabel = document.getElementById('local-metric-label');
+      const metricVal = document.getElementById('hud-local-metric');
+      const presentsLabel = document.getElementById('presents-label');
+      const presentsEl = document.getElementById('hud-presents');
+
+      if (isFlightActiveMode) {
+        missionBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> Entrega Oficial en Ruta`;
+        stageNum.textContent = `PARADAS ${visitedCountriesCount} / ${WAYPOINTS.length}`;
+        leftMetricLabel.textContent = "Hora Local Ciudad";
+        localMetricLabel.textContent = "Países con Navidad";
+        metricVal.textContent = `${visitedCountriesCount} / ${WAYPOINTS.length}`;
+        presentsLabel.textContent = "Regalos Entregados a Niños del Mundo";
+
+        const firstArrivalMs = getChristmasEpochMs(targetYear, WAYPOINTS[0].utcOffset);
+        const lastArrivalMs = getChristmasEpochMs(targetYear, WAYPOINTS[WAYPOINTS.length - 1].utcOffset);
+        const flightSpanMs = Math.max(1, lastArrivalMs - firstArrivalMs);
+        const flightElapsed = Math.max(0, Math.min(flightSpanMs, nowDate.getTime() - firstArrivalMs));
+        const deliveredCount = Math.floor((flightElapsed / flightSpanMs) * WORLD_CHILDREN_TARGET);
+        presentsEl.textContent = deliveredCount.toLocaleString('en-US');
+      } else {
+        missionBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Base Polo Norte • Preparativos`;
+        stageNum.textContent = "TALLER ACTIVO";
+        document.getElementById('hud-country').textContent = "ALDEA DE SANTA • POLO NORTE";
+        document.getElementById('hud-city').textContent = "ALISTANDO TRINEO Y REGALOS";
+        const nextDestEl = document.getElementById('hud-next-dest');
+        if (nextDestEl) {
+          nextDestEl.textContent = `${WAYPOINTS[0].city}, ${getShortCountryName(WAYPOINTS[0].country)}`;
+        }
+        leftMetricLabel.textContent = "Despegue Oficial";
+        document.getElementById('hud-local-time').textContent = "24 DIC • 00:00";
+        localMetricLabel.textContent = "Avance Duendes";
+
+        const startEpoch = (targetYear === 2026) ? CAMPAIGN_START_UTC : Date.UTC(targetYear, 10, 25, 5, 0, 0);
+        const totalPrepDurationMs = Math.max(1, departurePeruEpoch - startEpoch);
+        const elapsedPrepMs = Math.max(0, Math.min(totalPrepDurationMs, nowDate.getTime() - startEpoch));
+        const progressRatio = elapsedPrepMs / totalPrepDurationMs;
+
+        const currentGiftsPrepared = Math.floor(progressRatio * WORLD_CHILDREN_TARGET);
+        const prepPct = (progressRatio * 100).toFixed(2);
+
+        metricVal.textContent = `${prepPct}% Listo`;
+        presentsLabel.textContent = "Regalos Armados (Meta: 2.1 Mil Millones)";
+        presentsEl.textContent = currentGiftsPrepared.toLocaleString('en-US');
+      }
+
+      return peruNow;
+    }
+
+    const GLOBE_RADIUS = 5.0;
+
+    function latLonToVector3(lat, lon, radius) {
+      const phi = (90 - lat) * (Math.PI / 180);
+      const theta = (lon + 180) * (Math.PI / 180);
+      return new THREE.Vector3(
+        -(radius * Math.sin(phi) * Math.cos(theta)),
+        (radius * Math.cos(phi)),
+        (radius * Math.sin(phi) * Math.sin(theta))
+      );
+    }
+
+    /* =========================================================================
+       3. TEXTURAS PROCEDURALES REALISTAS (MADERA, NIEVE, VENTANAS, LOGO)
+       ========================================================================= */
+    function buildSleighLogoCanvas() {
+      const c = document.createElement('canvas');
+      c.width = 1024; c.height = 380;
+      const ctx = c.getContext('2d');
+
+      function drawProceduralLogo() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        const colors = [
+          ['#e6222b', '#f05a28', '#fdb813', '#fff100'],
+          ['#e2068d', null, null, '#8dc63f'],
+          ['#a04299', null, null, '#00a859'],
+          ['#6b2c91', '#1b439b', '#0072bc', '#009444']
+        ];
+        const startX = 120, startY = 85, s = 48, gap = 4;
+        for (let r = 0; r < 4; r++) {
+          for (let col = 0; col < 4; col++) {
+            if (colors[r][col]) {
+              ctx.fillStyle = colors[r][col];
+              ctx.fillRect(startX + col*(s+gap), startY + r*(s+gap), s, s);
+            }
+          }
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 175px Montserrat, sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('willax', 370, 195);
+      }
+
+      drawProceduralLogo();
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 8;
+
+      const img = new Image();
+      img.onload = () => {
+        try {
+          ctx.clearRect(0, 0, c.width, c.height);
+          const ratio = Math.min(c.width / img.width, c.height / img.height);
+          const w = img.width * ratio;
+          const h = img.height * ratio;
+          ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+          tex.needsUpdate = true;
+        } catch (err) {
+          drawProceduralLogo();
+          tex.needsUpdate = true;
+        }
+      };
+      img.src = './logo-willax-blanco.png';
+
+      return tex;
+    }
+
+    function createWoodPlankTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#5a361d';
+      ctx.fillRect(0, 0, 512, 512);
+      const plankH = 64;
+      for (let y = 0; y < 512; y += plankH) {
+        const shade = Math.floor(Math.random() * 20) - 10;
+        ctx.fillStyle = `rgb(${92 + shade}, ${54 + shade}, ${30 + shade})`;
+        ctx.fillRect(0, y + 2, 512, plankH - 4);
+        ctx.strokeStyle = 'rgba(30, 16, 8, 0.35)';
+        ctx.lineWidth = 2;
+        for (let g = 0; g < 18; g++) {
+          ctx.beginPath();
+          const gy = y + 6 + Math.random() * (plankH - 12);
+          ctx.moveTo(0, gy);
+          ctx.bezierCurveTo(170, gy + (Math.random() * 6 - 3), 340, gy + (Math.random() * 6 - 3), 512, gy);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#2d1a0d';
+        ctx.fillRect(0, y, 512, 3);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createStoneTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#525965';
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 65; i++) {
+        const x = Math.random() * 256, y = Math.random() * 256;
+        const w = 18 + Math.random() * 34, h = 14 + Math.random() * 22;
+        const v = 70 + Math.floor(Math.random() * 55);
+        ctx.fillStyle = `rgb(${v}, ${v + 4}, ${v + 10})`;
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = 'rgba(20, 25, 32, 0.5)';
+        ctx.strokeRect(x, y, w, h);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createMullionedWindowTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createRadialGradient(128, 128, 20, 128, 128, 165);
+      grad.addColorStop(0, '#fff7cc');
+      grad.addColorStop(0.55, '#fbbf24');
+      grad.addColorStop(1, '#b45309');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = '#3b2110';
+      ctx.lineWidth = 18;
+      ctx.strokeRect(9, 9, 238, 238);
+      ctx.beginPath();
+      ctx.moveTo(128, 0); ctx.lineTo(128, 256);
+      ctx.moveTo(0, 128); ctx.lineTo(256, 128);
+      ctx.stroke();
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createCandyCaneTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, 128, 256);
+      ctx.fillStyle = '#b91c1c';
+      for (let y = -128; y < 384; y += 44) {
+        ctx.beginPath();
+        ctx.moveTo(0, y); ctx.lineTo(128, y + 60);
+        ctx.lineTo(128, y + 82); ctx.lineTo(0, y + 22);
+        ctx.closePath(); ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createRealisticEarthTexture() {
+      const W = 2048, H = 1024;
+      const colorCanvas = document.createElement('canvas');
+      colorCanvas.width = W; colorCanvas.height = H;
+      const ctx = colorCanvas.getContext('2d');
+
+      const bumpCanvas = document.createElement('canvas');
+      bumpCanvas.width = W; bumpCanvas.height = H;
+      const bctx = bumpCanvas.getContext('2d');
+
+      function projectLatLon(lat, lon) {
+        const x = ((lon + 180) / 360) * W;
+        const y = ((90 - lat) / 180) * H;
+        return [x, y];
+      }
+
+      const oceanGrad = ctx.createLinearGradient(0, 0, 0, H);
+      oceanGrad.addColorStop(0.0, '#103c68');
+      oceanGrad.addColorStop(0.14, '#0c4a82');
+      oceanGrad.addColorStop(0.5, '#0a3d73');
+      oceanGrad.addColorStop(0.86, '#0c4a82');
+      oceanGrad.addColorStop(1.0, '#123e68');
+      ctx.fillStyle = oceanGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      bctx.fillStyle = '#080808';
+      bctx.fillRect(0, 0, W, H);
+
+      for (let i = 0; i < 900; i++) {
+        ctx.fillStyle = `rgba(96, 195, 255, ${Math.random() * 0.045})`;
+        ctx.fillRect(Math.random() * W, Math.random() * H, 28 + Math.random() * 90, 2);
+      }
+
+      function drawGeoPolygon(latLonPts, fillStyle = '#1e6b4a', borderStyle = 'rgba(134, 239, 172, 0.28)', bumpLevel = 165) {
+        if (!latLonPts || latLonPts.length < 3) return;
+        ctx.save();
+        ctx.beginPath();
+        latLonPts.forEach((pt, idx) => {
+          const [x, y] = projectLatLon(pt[0], pt[1]);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+        ctx.lineWidth = 10;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+        ctx.strokeStyle = borderStyle;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.restore();
+
+        bctx.save();
+        bctx.beginPath();
+        latLonPts.forEach((pt, idx) => {
+          const [x, y] = projectLatLon(pt[0], pt[1]);
+          if (idx === 0) bctx.moveTo(x, y); else bctx.lineTo(x, y);
+        });
+        bctx.closePath();
+        bctx.fillStyle = `rgb(${bumpLevel}, ${bumpLevel}, ${bumpLevel})`;
+        bctx.fill();
+        bctx.restore();
+      }
+
+      drawGeoPolygon([[70,-162],[71,-140],[69,-118],[65,-95],[61,-78],[55,-79],[53,-62],[48,-54],[44,-64],[41,-71],[38,-75],[32,-81],[25,-80],[26,-82],[30,-84],[29,-90],[29,-96],[23,-97],[19,-92],[21,-87],[18,-88],[16,-84],[14,-86],[16,-94],[19,-104],[24,-108],[31,-113],[32,-117],[38,-123],[45,-124],[52,-128],[58,-137],[60,-149],[56,-158],[62,-165]], '#1e6e4b');
+      drawGeoPolygon([[16,-92],[16,-84],[14,-83],[11,-83],[9,-79],[8,-77],[9,-82],[11,-86],[14,-91]], '#227a52');
+      drawGeoPolygon([[22,-84],[23,-79],[21,-74],[20,-77],[21,-82]], '#268458');
+      drawGeoPolygon([[19,-74],[19,-68],[18,-69],[18,-73]], '#268458');
+      drawGeoPolygon([[12,-72],[10,-62],[6,-53],[1,-49],[-3,-39],[-8,-35],[-15,-39],[-23,-43],[-30,-50],[-35,-56],[-42,-64],[-49,-67],[-55,-67],[-53,-72],[-45,-75],[-36,-73],[-26,-71],[-18,-71],[-12,-77],[-5,-81],[2,-79],[7,-77],[11,-75]], '#1a6845');
+      drawGeoPolygon([[83,-35],[81,-18],[74,-20],[66,-36],[60,-44],[65,-53],[73,-58],[79,-62],[82,-48]], '#dbeafe', 'rgba(255,255,255,0.45)', 185);
+      drawGeoPolygon([[36,-9],[43,-9],[43,-1],[48,-4],[51,2],[54,9],[57,10],[54,19],[58,28],[60,30],[54,38],[46,39],[44,29],[41,28],[38,23],[41,19],[45,14],[41,16],[38,16],[41,12],[44,9],[43,4],[39,0],[36,-5]], '#227450');
+      drawGeoPolygon([[50,-5],[54,-3],[58,-4],[57,-1],[52,1],[51,-2]], '#27825a');
+      drawGeoPolygon([[51,-10],[55,-7],[54,-6],[52,-6]], '#27825a');
+      drawGeoPolygon([[58,6],[63,7],[70,22],[70,30],[65,30],[60,25],[60,18],[56,14],[58,11]], '#237552');
+      drawGeoPolygon([[64,-23],[66,-22],[66,-14],[63,-16]], '#cbd5e1', 'rgba(255,255,255,0.35)', 175);
+      drawGeoPolygon([[36,-6],[37,10],[32,16],[31,32],[21,37],[12,44],[11,51],[2,45],[-6,39],[-15,40],[-26,35],[-34,25],[-34,18],[-22,14],[-10,13],[4,9],[5,-5],[12,-16],[22,-17],[31,-10]], '#257044');
+      drawGeoPolygon([[-13,49],[-18,49],[-25,47],[-24,44],[-16,45]], '#277a4b');
+      drawGeoPolygon([[42,27],[52,32],[62,40],[68,62],[72,92],[73,130],[68,165],[60,164],[54,142],[48,136],[41,129],[36,129],[39,122],[34,121],[24,119],[20,110],[12,109],[10,104],[13,100],[2,103],[8,98],[17,96],[22,90],[14,81],[8,77],[21,70],[25,63],[26,56],[22,59],[13,45],[20,40],[29,34],[36,36],[39,27]], '#1b6342');
+      drawGeoPolygon([[31,130],[35,132],[36,140],[40,141],[44,145],[43,141],[37,137],[33,130]], '#29835b');
+      drawGeoPolygon([[5,96],[1,102],[-6,106],[-8,115],[-6,118],[1,117],[4,112],[1,108]], '#267c53');
+      drawGeoPolygon([[18,120],[14,121],[9,125],[13,124],[18,122]], '#267c53');
+      drawGeoPolygon([[-12,131],[-12,136],[-15,142],[-22,150],[-28,153],[-37,150],[-38,141],[-33,132],[-35,118],[-28,114],[-21,116],[-15,125]], '#24734a');
+      drawGeoPolygon([[-41,145],[-43,147],[-42,148]], '#24734a');
+      drawGeoPolygon([[-35,173],[-38,178],[-42,175],[-46,168],[-43,170],[-39,174]], '#2b865d');
+      drawGeoPolygon([[-64,-60],[-68,-40],[-70,-10],[-71,20],[-68,60],[-66,100],[-68,140],[-72,175],[-75,180],[-90,180],[-90,-180],[-75,-180],[-69,-120],[-66,-85]], '#e2e8f0', 'rgba(255,255,255,0.45)', 200);
+
+      const snowGrad = ctx.createLinearGradient(0, 0, 0, H * 0.24);
+      snowGrad.addColorStop(0.0, 'rgba(241, 245, 249, 0.90)');
+      snowGrad.addColorStop(0.45, 'rgba(226, 232, 240, 0.35)');
+      snowGrad.addColorStop(1.0, 'rgba(226, 232, 240, 0.0)');
+      ctx.fillStyle = snowGrad;
+      ctx.fillRect(0, 0, W, H * 0.24);
+
+      const mapTex = new THREE.CanvasTexture(colorCanvas);
+      mapTex.anisotropy = 8;
+      const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+      bumpTex.anisotropy = 4;
+
+      return { mapTex, bumpTex };
+    }
+
+    function createSmokeTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
+      g.addColorStop(0, 'rgba(241, 245, 249, 0.55)');
+      g.addColorStop(0.55, 'rgba(203, 213, 225, 0.22)');
+      g.addColorStop(1, 'rgba(203, 213, 225, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const sleighLogoTexture = buildSleighLogoCanvas();
+    const woodPlankTex = createWoodPlankTexture();
+    const stoneTex = createStoneTexture();
+    const windowGlowTex = createMullionedWindowTexture();
+    const candyTex = createCandyCaneTexture();
+    const { mapTex: earthTex, bumpTex: earthBumpTex } = createRealisticEarthTexture();
+    const smokeTex = createSmokeTexture();
+
+    /* =========================================================================
+       4. ESCENA CINEMATOGRÁFICA, TONEMAPPING Y ENCUADRE DERECHO
+       ========================================================================= */
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x020817);
+    scene.fog = new THREE.FogExp2(0x040d21, 0.014);
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 1000);
+
+    function applyCameraScreenOffset() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const leftPanelShift = w >= 768 ? w * 0.19 : 0;
+      camera.setViewOffset(w, h, -leftPanelShift, 0, w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    applyCameraScreenOffset();
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.minDistance = 3.8;
+    controls.maxDistance = 24;
+    controls.enabled = false;
+
+    const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x0b172a, 0.52);
+    scene.add(hemiLight);
+
+    const moonKeyLight = new THREE.DirectionalLight(0xdbeafe, 1.05);
+    moonKeyLight.position.set(14, 18, 12);
+    moonKeyLight.castShadow = true;
+    moonKeyLight.shadow.mapSize.width = 2048;
+    moonKeyLight.shadow.mapSize.height = 2048;
+    moonKeyLight.shadow.bias = -0.0005;
+    scene.add(moonKeyLight);
+
+    const rimBlueLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
+    rimBlueLight.position.set(-16, 6, -12);
+    scene.add(rimBlueLight);
+
+    const starCount = 1600;
+    const starPos = new Float32Array(starCount * 3);
+    const starCol = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const r = 38 + Math.random() * 25;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPos[i * 3 + 1] = r * Math.cos(phi);
+      starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+      const tint = Math.random();
+      starCol[i * 3] = tint > 0.7 ? 1.0 : 0.85;
+      starCol[i * 3 + 1] = tint > 0.4 ? 0.95 : 0.9;
+      starCol[i * 3 + 2] = tint > 0.7 ? 0.82 : 1.0;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+    const starField = new THREE.Points(starGeo, new THREE.PointsMaterial({
+      size: 0.22, vertexColors: true, transparent: true, opacity: 0.92
+    }));
+    scene.add(starField);
+
+    const auroraRibbons = [];
+    function createAuroraRibbon(colorHex, zOffset, yOffset, width) {
+      const geo = new THREE.PlaneGeometry(width, 4.2, 48, 4);
+      const mat = new THREE.MeshBasicMaterial({
+        color: colorHex,
+        transparent: true,
+        opacity: 0.14,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(0, yOffset, zOffset);
+      mesh.rotation.x = 0.22;
+      scene.add(mesh);
+      auroraRibbons.push({ mesh, basePos: geo.attributes.position.array.slice(), phase: Math.random() * 6 });
+    }
+    createAuroraRibbon(0x10b981, -13, 11.2, 34);
+    createAuroraRibbon(0x38bdf8, -16, 12.6, 38);
+    createAuroraRibbon(0xa855f7, -19, 13.5, 32);
+
+    /* =========================================================================
+       5. PLANETA REALISTA SUAVE CON ATMÓSFERA AZUL (RIM GLOW SHADER)
+       ========================================================================= */
+    const earthGroup = new THREE.Group();
+    scene.add(earthGroup);
+
+    const earthGeo = new THREE.SphereGeometry(GLOBE_RADIUS, 96, 64);
+    const earthMat = new THREE.MeshStandardMaterial({
+      map: earthTex,
+      bumpMap: earthBumpTex,
+      bumpScale: 0.085,
+      roughness: 0.44,
+      metalness: 0.10
+    });
+    const earthMesh = new THREE.Mesh(earthGeo, earthMat);
+    earthMesh.receiveShadow = true;
+    earthGroup.add(earthMesh);
+
+    const atmoGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.045, 64, 48);
+    const atmoMat = new THREE.ShaderMaterial({
+      uniforms: {},
+      vertexShader: `
+        varying vec3 vNormal;
+        varying vec3 vPositionNormal;
+        void main() {
+          vNormal = normalize(normalMatrix * normal);
+          vPositionNormal = normalize((modelViewMatrix * vec4(position, 1.0)).xyz);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vNormal;
+        varying vec3 vPositionNormal;
+        void main() {
+          float intensity = pow(0.68 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.2);
+          gl_FragColor = vec4(0.28, 0.72, 1.0, 1.0) * intensity * 1.35;
+        }
+      `,
+      side: THREE.BackSide,
+      blending: THREE.AdditiveBlending,
+      transparent: true,
+      depthWrite: false
+    });
+    earthGroup.add(new THREE.Mesh(atmoGeo, atmoMat));
+
+    /* =========================================================================
+       6. VILLA NAVIDEÑA REALISTA EN EL POLO NORTE
+       ========================================================================= */
+    const northPoleGroup = new THREE.Group();
+    northPoleGroup.position.set(0, GLOBE_RADIUS * 0.955, 0);
+    earthGroup.add(northPoleGroup);
+
+    const sparklySnowMat = new THREE.MeshStandardMaterial({ color: 0xeef4fb, roughness: 0.38, metalness: 0.08 });
+    const rockMountainMat = new THREE.MeshStandardMaterial({ color: 0x3b4859, roughness: 0.85, metalness: 0.05 });
+    const woodLogMat = new THREE.MeshStandardMaterial({ map: woodPlankTex, roughness: 0.78, metalness: 0.04 });
+    const stoneChimneyMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.88 });
+    const windowEmissiveMat = new THREE.MeshStandardMaterial({
+      map: windowGlowTex,
+      emissive: new THREE.Color(0xfbbf24),
+      emissiveMap: windowGlowTex,
+      emissiveIntensity: 1.45,
+      roughness: 0.15
+    });
+    const darkRoofMat = new THREE.MeshStandardMaterial({ color: 0x2c1e16, roughness: 0.82 });
+    const pineNeedleMat = new THREE.MeshStandardMaterial({ color: 0x134e3a, roughness: 0.78 });
+    const goldMetalMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.25, metalness: 0.88 });
+
+    const snowTier1 = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.55, 0.36, 48), sparklySnowMat);
+    snowTier1.position.y = 0.12; snowTier1.receiveShadow = true; northPoleGroup.add(snowTier1);
+    const snowTier2 = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 2.02, 0.32, 48), sparklySnowMat);
+    snowTier2.position.y = 0.36; snowTier2.receiveShadow = true; northPoleGroup.add(snowTier2);
+
+    const peaks = [
+      { x: -0.95, z: -0.82, r: 0.56, h: 1.28 },
+      { x: -0.22, z: -0.98, r: 0.68, h: 1.65 },
+      { x:  0.52, z: -0.82, r: 0.58, h: 1.32 },
+      { x:  1.05, z: -0.58, r: 0.44, h: 0.98 }
+    ];
+    peaks.forEach(p => {
+      const mGroup = new THREE.Group();
+      const rock = new THREE.Mesh(new THREE.ConeGeometry(p.r, p.h, 14), rockMountainMat);
+      rock.position.y = p.h / 2; rock.castShadow = true; rock.receiveShadow = true; mGroup.add(rock);
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(p.r * 0.58, p.h * 0.56, 14), sparklySnowMat);
+      cap.position.y = p.h * 0.72; mGroup.add(cap);
+      mGroup.position.set(p.x, 0.42, p.z); northPoleGroup.add(mGroup);
+    });
+
+    const smokePuffs = [];
+    function registerChimneySmoke(originX, originY, originZ) {
+      for (let i = 0; i < 6; i++) {
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, transparent: true, opacity: 0.5, depthWrite: false }));
+        sprite.position.set(originX, originY + i * 0.14, originZ);
+        const s = 0.11 + i * 0.045;
+        sprite.scale.set(s, s, 1);
+        northPoleGroup.add(sprite);
+        smokePuffs.push({ sprite, ox: originX, oy: originY, oz: originZ, progress: i / 6, speed: 0.22 + Math.random() * 0.08 });
+      }
+    }
+
+    function createRealisticCabin(w, h, d, x, z, rotY = 0) {
+      const cGroup = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, 0.08, d + 0.06), stoneChimneyMat);
+      base.position.y = 0.04; cGroup.add(base);
+      const walls = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), woodLogMat);
+      walls.position.y = 0.08 + h / 2; walls.castShadow = true; walls.receiveShadow = true; cGroup.add(walls);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.82, h * 0.82, 4), darkRoofMat);
+      roof.position.y = 0.08 + h + (h * 0.36); roof.rotation.y = Math.PI / 4; roof.castShadow = true; cGroup.add(roof);
+      const roofSnow = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.84, h * 0.78, 4), sparklySnowMat);
+      roofSnow.position.y = 0.08 + h + (h * 0.41); roofSnow.rotation.y = Math.PI / 4; cGroup.add(roofSnow);
+      const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.11, h * 0.95, 0.11), stoneChimneyMat);
+      chimney.position.set(w * 0.28, 0.08 + h + h * 0.25, -d * 0.18); chimney.castShadow = true; cGroup.add(chimney);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(w * 0.24, h * 0.48, 0.03), darkRoofMat);
+      door.position.set(0, 0.08 + h * 0.24, d / 2 + 0.005); cGroup.add(door);
+      const winGeo = new THREE.PlaneGeometry(w * 0.24, h * 0.32);
+      const winL = new THREE.Mesh(winGeo, windowEmissiveMat); winL.position.set(-w * 0.28, 0.08 + h * 0.56, d / 2 + 0.01); cGroup.add(winL);
+      const winR = new THREE.Mesh(winGeo, windowEmissiveMat); winR.position.set(w * 0.28, 0.08 + h * 0.56, d / 2 + 0.01); cGroup.add(winR);
+      const cabinLight = new THREE.PointLight(0xffb703, 1.15, 2.2, 2);
+      cabinLight.position.set(0, 0.08 + h * 0.6, d / 2 + 0.25); cGroup.add(cabinLight);
+      cGroup.position.set(x, 0.5, z); cGroup.rotation.y = rotY; northPoleGroup.add(cGroup);
+      const chimneyWorld = new THREE.Vector3(w * 0.28, 0.08 + h + h * 0.78, -d * 0.18);
+      chimneyWorld.applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY);
+      registerChimneySmoke(x + chimneyWorld.x, 0.5 + chimneyWorld.y, z + chimneyWorld.z);
+    }
+
+    createRealisticCabin(0.56, 0.42, 0.48, -0.68, -0.35, 0.26);
+    createRealisticCabin(0.62, 0.46, 0.50, 0.48, -0.38, -0.24);
+    createRealisticCabin(0.32, 0.25, 0.30, -1.18, 0.26, 0.48);
+    createRealisticCabin(0.32, 0.25, 0.30, 1.18, 0.22, -0.45);
+
+    const poleGroup = new THREE.Group();
+    poleGroup.position.set(-1.02, 0.5, -0.08);
+    const poleBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.08, 16), goldMetalMat);
+    poleBase.position.y = 0.04; poleGroup.add(poleBase);
+    const poleStick = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.065, 0.72, 20), new THREE.MeshStandardMaterial({ map: candyTex, roughness: 0.28, metalness: 0.1 }));
+    poleStick.position.y = 0.40; poleStick.castShadow = true; poleGroup.add(poleStick);
+    const globeFinial = new THREE.Mesh(new THREE.SphereGeometry(0.095, 20, 20), new THREE.MeshStandardMaterial({ color: 0xffe4b5, emissive: 0xffb703, emissiveIntensity: 1.8, roughness: 0.1 }));
+    globeFinial.position.y = 0.80; poleGroup.add(globeFinial);
+    const poleGlow = new THREE.PointLight(0xffcf70, 1.3, 2.4, 2);
+    poleGlow.position.y = 0.82; poleGroup.add(poleGlow); northPoleGroup.add(poleGroup);
+
+    function createLayeredPine(x, z, scale = 1.0) {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.038, 0.18, 8), darkRoofMat);
+      trunk.position.y = 0.09; tree.add(trunk);
+      [{ r: 0.16, h: 0.24, y: 0.20 }, { r: 0.125, h: 0.21, y: 0.34 }, { r: 0.085, h: 0.18, y: 0.46 }].forEach(t => {
+        const needle = new THREE.Mesh(new THREE.ConeGeometry(t.r, t.h, 12), pineNeedleMat);
+        needle.position.y = t.y; needle.castShadow = true; tree.add(needle);
+        const snowCap = new THREE.Mesh(new THREE.ConeGeometry(t.r * 0.88, t.h * 0.45, 12), sparklySnowMat);
+        snowCap.position.y = t.y + t.h * 0.28; tree.add(snowCap);
+      });
+      tree.scale.set(scale, scale, scale); tree.position.set(x, 0.5, z); northPoleGroup.add(tree);
+    }
+
+    createLayeredPine(-1.42, 0.52, 1.15);
+    createLayeredPine(-1.26, -0.52, 1.25);
+    createLayeredPine(1.36, 0.48, 1.18);
+    createLayeredPine(1.42, -0.38, 1.12);
+    createLayeredPine(0.0, -0.58, 1.05);
+    createLayeredPine(-0.85, 0.78, 0.92);
+
+    const lanternPositions = [
+      new THREE.Vector3(-0.92, 0.5, 0.55),
+      new THREE.Vector3(-0.18, 0.5, 0.95),
+      new THREE.Vector3(0.75, 0.5, 0.82),
+      new THREE.Vector3(1.05, 0.5, 0.05)
+    ];
+
+    lanternPositions.forEach(pos => {
+      const lp = new THREE.Group(); lp.position.copy(pos);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.024, 0.44, 8), darkRoofMat);
+      post.position.y = 0.22; lp.add(post);
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.06, 6), goldMetalMat);
+      cap.position.y = 0.47; lp.add(cap);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffdf7e }));
+      bulb.position.y = 0.43; lp.add(bulb);
+      const lLight = new THREE.PointLight(0xffb703, 0.85, 1.8, 2);
+      lLight.position.y = 0.43; lp.add(lLight);
+      northPoleGroup.add(lp);
+    });
+
+    for (let i = 0; i < lanternPositions.length - 1; i++) {
+      const p1 = lanternPositions[i].clone().add(new THREE.Vector3(0, 0.42, 0));
+      const p2 = lanternPositions[i + 1].clone().add(new THREE.Vector3(0, 0.42, 0));
+      const mid = p1.clone().lerp(p2, 0.5); mid.y -= 0.14;
+      const curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
+      northPoleGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.006, 4, false), new THREE.MeshBasicMaterial({ color: 0x1e293b })));
+      for (let b = 1; b < 7; b++) {
+        const pt = curve.getPoint(b / 7);
+        const colors = [0xfef08a, 0xf87171, 0x34d399, 0x60a5fa];
+        const mini = new THREE.Mesh(new THREE.SphereGeometry(0.016, 6, 6), new THREE.MeshBasicMaterial({ color: colors[b % colors.length] }));
+        mini.position.copy(pt); northPoleGroup.add(mini);
+      }
+    }
+
+    const workshopPrepGroup = new THREE.Group();
+    workshopPrepGroup.position.set(0, 0.51, 0);
+    northPoleGroup.add(workshopPrepGroup);
+
+    const elfTunicGreen = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.65 });
+    const elfTunicRed = new THREE.MeshStandardMaterial({ color: 0xbe123c, roughness: 0.65 });
+    const skinClay = new THREE.MeshStandardMaterial({ color: 0xfcd5b5, roughness: 0.62 });
+    const velvetCrimsonMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.55, metalness: 0.05 });
+    const furTrimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.92 });
+
+    const elvesList = [];
+    function createWorkshopElf(x, z, rotY, isRedSuit = false, hasGiftBox = true) {
+      const elf = new THREE.Group(); elf.position.set(x, 0, z); elf.rotation.y = rotY; elf.scale.set(0.68, 0.68, 0.68);
+      const body = new THREE.Mesh(new THREE.ConeGeometry(0.088, 0.20, 12), isRedSuit ? elfTunicRed : elfTunicGreen);
+      body.position.y = 0.10; body.castShadow = true; elf.add(body);
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.014, 8, 16), furTrimMat);
+      collar.rotation.x = Math.PI / 2; collar.position.y = 0.18; elf.add(collar);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.062, 14, 14), skinClay);
+      head.position.y = 0.23; elf.add(head);
+      const hat = new THREE.Mesh(new THREE.ConeGeometry(0.066, 0.15, 10), isRedSuit ? elfTunicGreen : elfTunicRed);
+      hat.position.set(-0.01, 0.31, 0); hat.rotation.z = 0.22; elf.add(hat);
+      const pom = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), goldMetalMat);
+      pom.position.set(-0.04, 0.37, 0); elf.add(pom);
+      const arms = new THREE.Group(); arms.position.set(0, 0.15, 0);
+      if (hasGiftBox) {
+        const gift = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.085, 0.085), new THREE.MeshStandardMaterial({ color: isRedSuit ? 0xd97706 : 0xb91c1c, roughness: 0.4 }));
+        gift.position.set(0.08, 0, 0);
+        gift.add(new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.018, 0.09), goldMetalMat));
+        arms.add(gift);
+      }
+      elf.add(arms); workshopPrepGroup.add(elf);
+      elvesList.push({ mesh: elf, arms: arms, phase: Math.random() * Math.PI * 2 });
+      return elf;
+    }
+
+    createWorkshopElf(-0.65, 0.40, 0.5, false, true);
+    createWorkshopElf(-0.38, 0.65, 1.2, true, true);
+    createWorkshopElf(0.15, 0.72, 2.2, false, true);
+    createWorkshopElf(0.68, 0.55, 2.8, true, false);
+    createWorkshopElf(0.85, 0.12, -2.5, false, true);
+
+    const giftPalette = [0xb91c1c, 0x047857, 0x1d4ed8, 0x7e22ce];
+    [
+      [-0.78, 0.15, 0.11], [-0.67, 0.22, 0.09], [-0.74, 0.20, 0.08],
+      [-0.48, 0.52, 0.10], [-0.56, 0.48, 0.08], [0.28, 0.62, 0.095]
+    ].forEach((pc, idx) => {
+      const g = new THREE.Group();
+      const box = new THREE.Mesh(new THREE.BoxGeometry(pc[2], pc[2], pc[2]), new THREE.MeshStandardMaterial({ color: giftPalette[idx % giftPalette.length], roughness: 0.35 }));
+      const r1 = new THREE.Mesh(new THREE.BoxGeometry(pc[2] * 1.03, pc[2] * 1.03, pc[2] * 0.16), goldMetalMat);
+      const r2 = new THREE.Mesh(new THREE.BoxGeometry(pc[2] * 0.16, pc[2] * 1.03, pc[2] * 1.03), goldMetalMat);
+      g.add(box, r1, r2); g.position.set(pc[0], pc[2] / 2, pc[1]); g.rotation.y = idx * 0.6; g.castShadow = true; workshopPrepGroup.add(g);
+    });
+
+    const snackTableGroup = new THREE.Group();
+    snackTableGroup.position.set(-0.28, 0, 0.42);
+    const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.022, 20), woodLogMat);
+    tableTop.position.y = 0.14; tableTop.castShadow = true; snackTableGroup.add(tableTop);
+    const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.038, 0.14, 12), darkRoofMat);
+    tableLeg.position.y = 0.07; snackTableGroup.add(tableLeg);
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.048, 0.012, 20), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.15 }));
+    plate.position.set(-0.03, 0.155, 0.01); snackTableGroup.add(plate);
+    const cookieMat = new THREE.MeshStandardMaterial({ color: 0xc2813e, roughness: 0.85 });
+    const chipMat = new THREE.MeshStandardMaterial({ color: 0x2f1810, roughness: 0.9 });
+    [[-0.04, 0.165, 0.02], [-0.015, 0.165, -0.005], [-0.03, 0.175, 0.008]].forEach(cp => {
+      const cookie = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.009, 14), cookieMat);
+      cookie.position.set(cp[0], cp[1], cp[2]);
+      const chip = new THREE.Mesh(new THREE.SphereGeometry(0.004, 6, 6), chipMat);
+      chip.position.set(0.005, 0.005, 0.003); cookie.add(chip); snackTableGroup.add(cookie);
+    });
+    const milkGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.023, 0.019, 0.058, 16), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.12, metalness: 0.08 }));
+    milkGlass.position.set(0.052, 0.18, -0.02); snackTableGroup.add(milkGlass); workshopPrepGroup.add(snackTableGroup);
+
+    const suitRackGroup = new THREE.Group();
+    suitRackGroup.position.set(-0.36, 0, -0.05); suitRackGroup.rotation.y = 0.25;
+    const rackPole = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.024, 0.45, 10), darkRoofMat);
+    rackPole.position.y = 0.225; suitRackGroup.add(rackPole);
+    const rackCross = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.024, 0.024), darkRoofMat);
+    rackCross.position.y = 0.40; suitRackGroup.add(rackCross);
+    const hangingCoat = new THREE.Mesh(new THREE.ConeGeometry(0.125, 0.26, 14), velvetCrimsonMat);
+    hangingCoat.position.set(0, 0.27, 0); suitRackGroup.add(hangingCoat);
+    const coatTrim = new THREE.Mesh(new THREE.TorusGeometry(0.118, 0.016, 8, 20), furTrimMat);
+    coatTrim.rotation.x = Math.PI / 2; coatTrim.position.set(0, 0.145, 0); suitRackGroup.add(coatTrim);
+    const hangingHat = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.145, 12), velvetCrimsonMat);
+    hangingHat.position.set(0.01, 0.49, 0); hangingHat.rotation.z = -0.25; suitRackGroup.add(hangingHat);
+    workshopPrepGroup.add(suitRackGroup);
+
+    /* =========================================================================
+       7. RUTA DE VUELO DORADA Y BALIZAS (195 PAÍSES)
+       ========================================================================= */
+    const ROUTE_ALTITUDE = GLOBE_RADIUS * 1.055;
+    const waypoints3D = WAYPOINTS.map(w => latLonToVector3(w.lat, w.lon, ROUTE_ALTITUDE));
+
+    function getGeodesicArc(p1, p2, segments = 16, peakAlt = 0.35) {
+      const points = [];
+      for (let i = 0; i <= segments; i++) {
+        const t = i / segments;
+        const v = new THREE.Vector3().lerpVectors(p1, p2, t).normalize();
+        v.multiplyScalar(ROUTE_ALTITUDE + Math.sin(t * Math.PI) * peakAlt);
+        points.push(v);
+      }
+      return points;
+    }
+
+    const completedCurvePoints = [];
+    for (let i = 0; i < waypoints3D.length - 1; i++) {
+      completedCurvePoints.push(...getGeodesicArc(waypoints3D[i], waypoints3D[i+1], 8, 0.22));
+    }
+    const plannedRouteLine = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(completedCurvePoints),
+      new THREE.LineBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.22 })
+    );
+    earthGroup.add(plannedRouteLine);
+
+    const activeRouteGeo = new THREE.BufferGeometry();
+    const activeRouteLine = new THREE.Line(activeRouteGeo, new THREE.LineBasicMaterial({ color: 0xfbbf24 }));
+    earthGroup.add(activeRouteLine);
+
+    function getShortCountryName(countryStr) {
+      return countryStr.split('•')[0].split('(')[0].trim();
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function createCountryLabelTexture(countryName, cityName, isActive = false) {
+      const c = document.createElement('canvas');
+      c.width = 640; c.height = 180;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      drawRoundedRect(ctx, 18, 18, 604, 144, 26);
+      ctx.fillStyle = isActive ? 'rgba(15, 23, 42, 0.94)' : 'rgba(6, 18, 36, 0.72)';
+      ctx.fill();
+
+      if (isActive) {
+        ctx.shadowColor = 'rgba(251, 191, 36, 0.9)';
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#fbbf24';
+      } else {
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const maxTextWidth = 560;
+
+      // Auto-ajuste de fuente para nombres de países largos (ej. Papúa Nueva Guinea)
+      let countryFontSize = isActive ? 42 : 34;
+      ctx.font = `${isActive ? 900 : 800} ${countryFontSize}px Montserrat, sans-serif`;
+      while (ctx.measureText(countryName).width > maxTextWidth && countryFontSize > 20) {
+        countryFontSize -= 2;
+        ctx.font = `${isActive ? 900 : 800} ${countryFontSize}px Montserrat, sans-serif`;
+      }
+      ctx.fillStyle = isActive ? '#fde047' : '#e2e8f0';
+      ctx.fillText(countryName, 320, 68, maxTextWidth);
+
+      let cityFontSize = isActive ? 28 : 24;
+      ctx.font = `${isActive ? 700 : 600} ${cityFontSize}px Montserrat, sans-serif`;
+      while (ctx.measureText(cityName).width > maxTextWidth && cityFontSize > 16) {
+        cityFontSize -= 2;
+        ctx.font = `${isActive ? 700 : 600} ${cityFontSize}px Montserrat, sans-serif`;
+      }
+      ctx.fillStyle = isActive ? '#ffffff' : '#94a3b8';
+      ctx.fillText(cityName, 320, 120, maxTextWidth);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const arrivalBadgeCanvas = document.createElement('canvas');
+    arrivalBadgeCanvas.width = 640; arrivalBadgeCanvas.height = 240;
+    const arrivalBadgeTex = new THREE.CanvasTexture(arrivalBadgeCanvas);
+    arrivalBadgeTex.anisotropy = 4;
+    const arrivalBadgeMat = new THREE.SpriteMaterial({ map: arrivalBadgeTex, transparent: true, opacity: 0, depthTest: false, depthWrite: false });
+    const arrivalBadgeSprite = new THREE.Sprite(arrivalBadgeMat);
+    arrivalBadgeSprite.scale.set(1.9, 0.71, 1);
+    arrivalBadgeSprite.visible = false;
+    arrivalBadgeSprite.renderOrder = 1;
+    earthGroup.add(arrivalBadgeSprite);
+
+    let arrivalBadgeTimer = 0;
+
+    function triggerArrivalBadge(waypointIndex) {
+      const wp = WAYPOINTS[waypointIndex];
+      const countryName = getShortCountryName(wp.country);
+      const ctx = arrivalBadgeCanvas.getContext('2d');
+      ctx.clearRect(0, 0, 640, 240);
+
+      drawRoundedRect(ctx, 20, 20, 600, 200, 32);
+      const grad = ctx.createLinearGradient(0, 20, 640, 220);
+      grad.addColorStop(0, 'rgba(127, 29, 29, 0.95)');
+      grad.addColorStop(0.5, 'rgba(15, 23, 42, 0.96)');
+      grad.addColorStop(1, 'rgba(120, 53, 15, 0.95)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.shadowColor = 'rgba(251, 191, 36, 0.95)';
+      ctx.shadowBlur = 22;
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = '#fbbf24';
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 22px Montserrat, sans-serif';
+      ctx.fillStyle = '#fca5a5';
+      ctx.fillText('🎅 ¡ES NAVIDAD EN!', 320, 62);
+
+      const maxBadgeW = 550;
+      let badgeCountrySize = 52;
+      ctx.font = `900 ${badgeCountrySize}px Montserrat, sans-serif`;
+      while (ctx.measureText(countryName).width > maxBadgeW && badgeCountrySize > 24) {
+        badgeCountrySize -= 2;
+        ctx.font = `900 ${badgeCountrySize}px Montserrat, sans-serif`;
+      }
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(countryName, 320, 125, maxBadgeW);
+
+      let badgeCitySize = 30;
+      ctx.font = `700 ${badgeCitySize}px Montserrat, sans-serif`;
+      while (ctx.measureText(wp.city).width > maxBadgeW && badgeCitySize > 18) {
+        badgeCitySize -= 2;
+        ctx.font = `700 ${badgeCitySize}px Montserrat, sans-serif`;
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(wp.city, 320, 180, maxBadgeW);
+
+      arrivalBadgeTex.needsUpdate = true;
+      const badgePos = latLonToVector3(wp.lat, wp.lon, GLOBE_RADIUS * 1.24);
+      arrivalBadgeSprite.position.copy(badgePos);
+      arrivalBadgeSprite.visible = true;
+      arrivalBadgeTimer = 4.2;
+    }
+
+    const radarRings = [];
+    const waypointPins = [];
+    WAYPOINTS.forEach((wp) => {
+      const pos = latLonToVector3(wp.lat, wp.lon, GLOBE_RADIUS * 1.008);
+      const beaconGroup = new THREE.Group();
+      beaconGroup.position.copy(pos);
+      beaconGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pos.clone().normalize());
+
+      const pinMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+      const pin = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), pinMat);
+      pin.position.y = 0.04;
+      beaconGroup.add(pin);
+
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.04, 0.09, 14),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })
+      );
+      ring.rotation.x = Math.PI / 2;
+      beaconGroup.add(ring);
+
+      earthGroup.add(beaconGroup);
+      radarRings.push(ring);
+      waypointPins.push(pinMat);
+    });
+
+    // Etiqueta 3D dinámica única para el país activo y próximo (óptimo rendimiento para 195 países)
+    const activeLabelCanvas = document.createElement('canvas');
+    activeLabelCanvas.width = 512; activeLabelCanvas.height = 176;
+    const activeLabelTex = new THREE.CanvasTexture(activeLabelCanvas);
+    activeLabelTex.anisotropy = 4;
+    const activeLabelSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: activeLabelTex, transparent: true, opacity: 0.96, depthTest: false, depthWrite: false }));
+    activeLabelSprite.scale.set(1.60, 0.45, 1);
+    activeLabelSprite.renderOrder = 0;
+    activeLabelSprite.visible = false;
+    earthGroup.add(activeLabelSprite);
+
+    let lastRenderedLabelIdx = -1;
+    function updateActiveCountryLabel(idx) {
+      if (idx === lastRenderedLabelIdx) return;
+      lastRenderedLabelIdx = idx;
+      const wp = WAYPOINTS[idx];
+      const countryName = getShortCountryName(wp.country);
+      const tex = createCountryLabelTexture(countryName, wp.city, true);
+      activeLabelSprite.material.map = tex;
+      activeLabelSprite.material.needsUpdate = true;
+      activeLabelSprite.visible = isFlightActiveMode;
+    }
+
+    /* =========================================================================
+       8. TRINEO REALISTA ORNAMENTADO, SANTA DE TERCIOPELO Y RENOS
+       ========================================================================= */
+    const santaFlightGroup = new THREE.Group();
+    earthGroup.add(santaFlightGroup);
+
+    const SLEIGH_SCALE = 0.18;
+    const sleighSubGroup = new THREE.Group();
+    sleighSubGroup.scale.set(SLEIGH_SCALE, SLEIGH_SCALE, SLEIGH_SCALE);
+    santaFlightGroup.add(sleighSubGroup);
+
+    const sleighGlossRedMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.28, metalness: 0.22 });
+    const sleighDarkPanelMat = new THREE.MeshStandardMaterial({ color: 0x450a0a, roughness: 0.35, metalness: 0.18 });
+    const deerFurMat = new THREE.MeshStandardMaterial({ color: 0x8b5e3c, roughness: 0.72 });
+    const antlerMat = new THREE.MeshStandardMaterial({ color: 0xe7d8b9, roughness: 0.55 });
+
+    const carriageGroup = new THREE.Group();
+
+    const hullShape = new THREE.Shape();
+    hullShape.moveTo(-1.35, 0.45);
+    hullShape.quadraticCurveTo(-1.52, 1.05, -1.42, 1.38);
+    hullShape.quadraticCurveTo(-1.05, 1.56, -0.75, 1.42);
+    hullShape.quadraticCurveTo(-0.35, 0.92, 0.65, 0.92);
+    hullShape.quadraticCurveTo(1.22, 1.25, 1.42, 0.72);
+    hullShape.quadraticCurveTo(1.32, 0.42, 1.05, 0.42);
+    hullShape.closePath();
+
+    const hullGeo = new THREE.ExtrudeGeometry(hullShape, {
+      steps: 1, depth: 0.96, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 4
+    });
+    const hullMesh = new THREE.Mesh(hullGeo, sleighGlossRedMat);
+    hullMesh.position.z = -0.48;
+    hullMesh.castShadow = true;
+    carriageGroup.add(hullMesh);
+
+    const sideBoard = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.48, 1.12), sleighDarkPanelMat);
+    sideBoard.position.set(0.08, 0.68, 0);
+    carriageGroup.add(sideBoard);
+
+    const logoPlaneGeo = new THREE.PlaneGeometry(1.36, 0.48);
+    const logoPlaneMat = new THREE.MeshBasicMaterial({ map: sleighLogoTexture, transparent: true });
+    const logoSideR = new THREE.Mesh(logoPlaneGeo, logoPlaneMat);
+    logoSideR.position.set(0.08, 0.68, 0.57);
+    carriageGroup.add(logoSideR);
+    const logoSideL = new THREE.Mesh(logoPlaneGeo, logoPlaneMat);
+    logoSideL.position.set(0.08, 0.68, -0.57);
+    logoSideL.rotation.y = Math.PI;
+    carriageGroup.add(logoSideL);
+
+    [-0.5, 0.5].forEach(zPos => {
+      const pts = [
+        new THREE.Vector3(-1.62, 0.34, zPos),
+        new THREE.Vector3(-1.18, 0.09, zPos),
+        new THREE.Vector3(1.18, 0.09, zPos),
+        new THREE.Vector3(1.68, 0.46, zPos),
+        new THREE.Vector3(1.46, 0.80, zPos),
+        new THREE.Vector3(1.28, 0.72, zPos)
+      ];
+      const runnerCurve = new THREE.CatmullRomCurve3(pts);
+      const runnerMesh = new THREE.Mesh(new THREE.TubeGeometry(runnerCurve, 28, 0.052, 10, false), goldMetalMat);
+      carriageGroup.add(runnerMesh);
+
+      [-0.75, 0.05, 0.85].forEach(px => {
+        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.042, 0.36, 10), goldMetalMat);
+        strut.position.set(px, 0.27, zPos);
+        carriageGroup.add(strut);
+      });
+    });
+
+    const sleighWarmLight = new THREE.PointLight(0xffb703, 1.8, 3.8, 2);
+    sleighWarmLight.position.set(0.2, 1.25, 0.85);
+    carriageGroup.add(sleighWarmLight);
+    sleighSubGroup.add(carriageGroup);
+
+    const sack = new THREE.Mesh(new THREE.SphereGeometry(0.64, 18, 16), new THREE.MeshStandardMaterial({ color: 0x7c4a1d, roughness: 0.9 }));
+    sack.scale.set(1.05, 1.25, 0.98);
+    sack.position.set(-0.78, 1.22, 0);
+    sleighSubGroup.add(sack);
+
+    // Santa Claus detallado — GORRO CORREGIDO (centrado y unido correctamente a la cabeza con pompón en la punta)
+    const santaGroup = new THREE.Group();
+    santaGroup.position.set(-0.1, 0.88, 0);
+
+    const torso = new THREE.Mesh(new THREE.SphereGeometry(0.45, 18, 16), velvetCrimsonMat);
+    torso.scale.set(1.02, 1.18, 1.02);
+    torso.position.y = 0.38;
+    santaGroup.add(torso);
+
+    const coatFur = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.06, 10, 22), furTrimMat);
+    coatFur.rotation.x = Math.PI / 2;
+    coatFur.position.y = 0.08;
+    santaGroup.add(coatFur);
+
+    const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.12, 20), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.45 }));
+    belt.position.y = 0.34;
+    santaGroup.add(belt);
+
+    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.15, 0.16), goldMetalMat);
+    buckle.position.set(0.44, 0.34, 0);
+    santaGroup.add(buckle);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 18), skinClay);
+    head.position.set(0.06, 0.88, 0);
+    santaGroup.add(head);
+
+    const beard = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.50, 16), furTrimMat);
+    beard.rotation.z = Math.PI / 5.5;
+    beard.position.set(0.20, 0.72, 0);
+    santaGroup.add(beard);
+
+    // Subgrupo del gorro anclado en la parte superior de la cabeza (0.06, 1.06, 0)
+    // Así el cono, la franja blanca de felpa y el pompón permanecen perfectamente unidos sin separarse ni flotar.
+    const hatGroup = new THREE.Group();
+    hatGroup.position.set(0.06, 1.05, 0);
+    hatGroup.rotation.z = 0.32; // Inclinación natural hacia atrás (lado -X)
+
+    const hatTrim = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.055, 12, 24), furTrimMat);
+    hatTrim.rotation.x = Math.PI / 2;
+    hatTrim.position.set(0, 0, 0);
+    hatGroup.add(hatTrim);
+
+    const hatHeight = 0.54;
+    const hatCone = new THREE.Mesh(new THREE.ConeGeometry(0.215, hatHeight, 20), velvetCrimsonMat);
+    hatCone.position.set(0, hatHeight / 2, 0);
+    hatGroup.add(hatCone);
+
+    const pompom = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 14), furTrimMat);
+    pompom.position.set(0, hatHeight, 0);
+    hatGroup.add(pompom);
+
+    santaGroup.add(hatGroup);
+    sleighSubGroup.add(santaGroup);
+
+    // Renos detallados
+    const reindeerSquad = [];
+    function createRealisticReindeer(isLead) {
+      const rGroup = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.88, 14), deerFurMat);
+      body.rotation.z = Math.PI / 2;
+      body.position.y = 0.65;
+      rGroup.add(body);
+
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 0.48, 12), deerFurMat);
+      neck.rotation.z = -0.45;
+      neck.position.set(0.45, 0.92, 0);
+      rGroup.add(neck);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), deerFurMat);
+      head.scale.set(1.35, 0.9, 0.85);
+      head.position.set(0.66, 1.12, 0);
+      rGroup.add(head);
+
+      const nose = new THREE.Mesh(
+        new THREE.SphereGeometry(isLead ? 0.08 : 0.045, 12, 12),
+        isLead
+          ? new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xff1e1e, emissiveIntensity: 2.2 })
+          : new THREE.MeshStandardMaterial({ color: 0x111827 })
+      );
+      nose.position.set(0.88, 1.10, 0);
+      rGroup.add(nose);
+
+      [-0.1, 0.1].forEach(az => {
+        const antler = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.44, 8), antlerMat);
+        antler.position.set(0.58, 1.38, az);
+        antler.rotation.z = 0.25;
+        rGroup.add(antler);
+      });
+
+      const legPivots = [];
+      [[-0.32, -0.15], [-0.32, 0.15], [0.32, -0.15], [0.32, 0.15]].forEach(lp => {
+        const p = new THREE.Group();
+        p.position.set(lp[0], 0.48, lp[1]);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.03, 0.50, 8), deerFurMat);
+        leg.position.y = -0.24;
+        p.add(leg);
+        rGroup.add(p);
+        legPivots.push(p);
+      });
+
+      rGroup.userData = { legs: legPivots, offset: Math.random() * 4 };
+      return rGroup;
+    }
+
+    [
+      { x: 1.65, z: -0.38, lead: false },
+      { x: 1.65, z:  0.38, lead: false },
+      { x: 3.15, z: -0.38, lead: false },
+      { x: 3.15, z:  0.38, lead: true }
+    ].forEach(cfg => {
+      const r = createRealisticReindeer(cfg.lead);
+      r.position.set(cfg.x, 0, cfg.z);
+      sleighSubGroup.add(r);
+      reindeerSquad.push(r);
+    });
+
+    const giftTrail = [];
+    for (let i = 0; i < 7; i++) {
+      const g = new THREE.Group();
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.32), new THREE.MeshStandardMaterial({ color: giftPalette[i % giftPalette.length], roughness: 0.35 }));
+      const r1 = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.06), goldMetalMat);
+      g.add(box, r1);
+      sleighSubGroup.add(g);
+      giftTrail.push({
+        mesh: g,
+        baseX: -1.45 - (i * 0.55),
+        offsetY: (Math.random() - 0.5) * 0.5 + 0.55,
+        offsetZ: (Math.random() - 0.5) * 0.7,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    /* =========================================================================
+       9. PLAYLIST HTML5 <audio> CONTINUA DE 4 PISTAS ADJUNTAS
+       ========================================================================= */
+    const PLAYLIST_TRACKS = ["./musica-1.mp3", "./musica-2.mp3", "./musica-3.mp3", "./musica-4.mp3"];
+    const audioEl = document.getElementById('bg-playlist-audio');
+    const audioBtn = document.getElementById('ctrl-audio');
+    const audioIcon = document.getElementById('audio-icon');
+    const audioStateText = document.getElementById('audio-state-text');
+
+    let currentTrackIdx = 0;
+    let isMusicEnabled = false;
+    let userMutedManually = false;
+
+    function updateAudioUI() {
+      if (isMusicEnabled) {
+        audioIcon.textContent = "🎶";
+        audioStateText.textContent = `Música ON • ${currentTrackIdx + 1}/${PLAYLIST_TRACKS.length}`;
+        audioBtn.classList.add('bg-emerald-600/80', 'border', 'border-emerald-400/50');
+        audioBtn.classList.remove('bg-white/10');
+      } else {
+        audioIcon.textContent = "🔇";
+        audioStateText.textContent = "Música Off";
+        audioBtn.classList.remove('bg-emerald-600/80', 'border', 'border-emerald-400/50');
+        audioBtn.classList.add('bg-white/10');
+      }
+    }
+
+    function loadAndPlayTrack(index) {
+      currentTrackIdx = ((index % PLAYLIST_TRACKS.length) + PLAYLIST_TRACKS.length) % PLAYLIST_TRACKS.length;
+      audioEl.src = PLAYLIST_TRACKS[currentTrackIdx];
+      audioEl.volume = 0.65;
+      updateAudioUI();
+      if (isMusicEnabled) {
+        audioEl.play().catch(() => {});
+      }
+    }
+
+    audioEl.addEventListener('ended', () => { if (isMusicEnabled) loadAndPlayTrack(currentTrackIdx + 1); });
+    audioEl.addEventListener('error', () => { if (isMusicEnabled) audioStateText.textContent = `Música ON • ${currentTrackIdx + 1}/${PLAYLIST_TRACKS.length}`; });
+
+    audioBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isMusicEnabled) {
+        isMusicEnabled = false; userMutedManually = true; audioEl.pause(); updateAudioUI();
+      } else {
+        isMusicEnabled = true; userMutedManually = false;
+        if (!audioEl.src) loadAndPlayTrack(currentTrackIdx);
+        else { audioEl.play().catch(() => {}); updateAudioUI(); }
+      }
+    });
+
+    window.addEventListener('pointerdown', () => {
+      if (!isMusicEnabled && !userMutedManually) { isMusicEnabled = true; loadAndPlayTrack(0); }
+    }, { once: true });
+
+    /* =========================================================================
+       10. NIEVE EN PANTALLA
+       ========================================================================= */
+    const snowOverlay = document.getElementById('snow-overlay');
+    const snowElements = [];
+    for (let i = 0; i < 42; i++) {
+      const el = document.createElement('div');
+      el.className = 'snow-dot';
+      const sz = Math.random() * 3.8 + 1.8;
+      el.style.width = sz + 'px'; el.style.height = sz + 'px';
+      el.style.opacity = (Math.random() * 0.65 + 0.25).toString();
+      snowOverlay.appendChild(el);
+      snowElements.push({
+        el,
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        vy: Math.random() * 1.2 + 0.55,
+        sway: Math.random() * 4
+      });
+    }
+
+    /* =========================================================================
+       11. MODO DIRECTOR TV AUTOMÁTICO 24/7 + POSICIONAMIENTO
+       ========================================================================= */
+    let currentIndex = 0, flightProgress = 0;
+    let lastArrivalCountryIdx = -1;
+    let isAutoDirector = true;
+    let activeCameraShot = 'willax';
+    let directorTimerSec = 0;
+
+    function updateFlightHUDData(idx, nextIdx, visitedCount) {
+      if (!isFlightActiveMode) return;
+      const cur = WAYPOINTS[idx];
+      const nxt = WAYPOINTS[nextIdx];
+      document.getElementById('hud-city').textContent = cur.city;
+      document.getElementById('hud-country').textContent = cur.country;
+      const nextDestEl = document.getElementById('hud-next-dest');
+      if (nextDestEl) {
+        if (visitedCount >= WAYPOINTS.length) {
+          nextDestEl.textContent = "RECORRIDO COMPLETADO (195/195)";
+        } else {
+          nextDestEl.textContent = `${nxt.city}, ${getShortCountryName(nxt.country)}`;
+        }
+      }
+      document.getElementById('hud-stage-num').textContent = `PARADAS ${visitedCount} / ${WAYPOINTS.length}`;
+      document.getElementById('hud-local-metric').textContent = `${visitedCount} / ${WAYPOINTS.length}`;
+      document.getElementById('prep-slot-left').textContent = `De: ${cur.city} ➔ ${nxt.city}`;
+      document.getElementById('prep-slot-right').textContent = "EN CAMINO";
+
+      if (idx !== lastArrivalCountryIdx) {
+        lastArrivalCountryIdx = idx;
+        triggerArrivalBadge(idx);
+      }
+    }
+
+    function initScenePosition() {
+      const now = new Date();
+      updatePeruChristmasCountdown(now);
+
+      if (!isFlightActiveMode) {
+        santaFlightGroup.position.set(0.18, GLOBE_RADIUS * 0.955 + 0.51, 0.25);
+        santaFlightGroup.rotation.set(0, 0.22, 0);
+        santaGroup.scale.set(1.55, 1.55, 1.55);
+        santaGroup.position.set(-1.55, 0.05, 1.45);
+        santaGroup.rotation.y = 0.85;
+        giftTrail.forEach(g => g.mesh.visible = false);
+        camera.position.set(0.35, 7.05, 4.95);
+        camera.lookAt(new THREE.Vector3(0, 5.25, 0));
+      } else {
+        santaGroup.scale.set(1, 1, 1);
+        activeCameraShot = 'willax';
+        camera.position.set(0, 6.5, 11.5);
+        camera.lookAt(new THREE.Vector3(0, 0, 0));
+      }
+    }
+
+    // Vista general única: cámara fija siguiendo a Santa sobre el mundo
+
+    let lastTimestamp = performance.now();
+    let lastUiSecond = -1;
+
+    function animate(nowTime) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((nowTime - lastTimestamp) / 1000, 0.1);
+      lastTimestamp = nowTime;
+
+      auroraRibbons.forEach(a => {
+        const pos = a.mesh.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const bx = a.basePos[i * 3];
+          const by = a.basePos[i * 3 + 1];
+          pos.setZ(i, Math.sin(bx * 0.28 + nowTime * 0.0007 + a.phase) * 1.15);
+          pos.setY(i, by + Math.cos(bx * 0.18 + nowTime * 0.0005 + a.phase) * 0.35);
+        }
+        pos.needsUpdate = true;
+      });
+
+      smokePuffs.forEach(sp => {
+        sp.progress = (sp.progress + dt * sp.speed) % 1;
+        sp.sprite.position.set(
+          sp.ox + Math.sin(sp.progress * 4.5 + sp.ox * 6) * 0.09,
+          sp.oy + sp.progress * 0.92,
+          sp.oz + Math.cos(sp.progress * 3.5) * 0.05
+        );
+        const s = 0.09 + sp.progress * 0.26;
+        sp.sprite.scale.set(s, s, 1);
+        sp.sprite.material.opacity = (1 - sp.progress) * 0.48;
+      });
+
+      if (isAutoDirector) {
+        activeCameraShot = 'willax';
+      }
+
+      elvesList.forEach(elfObj => {
+        elfObj.mesh.position.y = Math.abs(Math.sin(nowTime * 0.005 + elfObj.phase)) * 0.022;
+        elfObj.arms.rotation.z = Math.sin(nowTime * 0.006 + elfObj.phase) * 0.22;
+      });
+
+      const now = new Date();
+
+      if (!isFlightActiveMode) {
+        workshopPrepGroup.visible = true;
+        plannedRouteLine.visible = false;
+        activeRouteLine.visible = false;
+        activeLabelSprite.visible = false;
+
+        santaFlightGroup.position.set(0.18, GLOBE_RADIUS * 0.955 + 0.51, 0.25);
+        santaFlightGroup.rotation.set(0, 0.22, 0);
+        sleighSubGroup.rotation.set(0, 0, 0);
+
+        santaGroup.scale.set(1.55, 1.55, 1.55);
+        santaGroup.position.set(-1.55, 0.05 + Math.abs(Math.sin(nowTime * 0.003)) * 0.03, 1.45);
+        santaGroup.rotation.y = 0.85 + Math.sin(nowTime * 0.0015) * 0.25;
+
+        giftTrail.forEach(g => g.mesh.visible = false);
+
+        reindeerSquad.forEach(d => {
+          d.position.y = Math.sin(nowTime * 0.003 + d.userData.offset) * 0.015;
+          d.userData.legs.forEach(leg => leg.rotation.z = 0);
+        });
+
+        // Vista general alejada para mostrar la Tierra, destinos y la base de Santa
+        const orbX = Math.sin(nowTime * 0.00018) * 3.5;
+        camera.position.lerp(new THREE.Vector3(orbX, 8.2, 13.8), 0.03);
+        camera.lookAt(new THREE.Vector3(0, 1.2, 0));
+
+      } else {
+        workshopPrepGroup.visible = false;
+        plannedRouteLine.visible = true;
+        activeRouteLine.visible = true;
+
+        santaGroup.scale.set(1.12, 1.12, 1.12);
+        santaGroup.position.set(-0.1, 0.88, 0);
+        santaGroup.rotation.set(0, 0, 0);
+
+        // Sincronización exacta en tiempo real: velocidad ajustada para llegar cuando es 25 Dic en cada país
+        const fs = computeSantaFlightState(now.getTime(), activeTargetYear);
+        currentIndex = fs.currentIdx;
+        flightProgress = fs.progress;
+
+        const northPoleVec = new THREE.Vector3(0, ROUTE_ALTITUDE, 0);
+        const currentWP = fs.isApproachingFirst ? northPoleVec : waypoints3D[fs.currentIdx];
+        const nextWP = waypoints3D[fs.nextIdx];
+
+        const curPos = new THREE.Vector3().lerpVectors(currentWP, nextWP, flightProgress).normalize();
+        curPos.multiplyScalar(ROUTE_ALTITUDE + Math.sin(flightProgress * Math.PI) * 0.45);
+        santaFlightGroup.position.copy(curPos);
+
+        const forwardDir = nextWP.clone().sub(currentWP);
+        if (forwardDir.lengthSq() < 0.0001) forwardDir.set(1, 0, 0);
+        forwardDir.normalize();
+        const upDir = curPos.clone().normalize();
+        const rightDir = new THREE.Vector3().crossVectors(forwardDir, upDir).normalize();
+        const orthoForward = new THREE.Vector3().crossVectors(upDir, rightDir).normalize();
+        const rotMat = new THREE.Matrix4().makeBasis(orthoForward, upDir, rightDir);
+        santaFlightGroup.quaternion.setFromRotationMatrix(rotMat);
+
+        sleighSubGroup.rotation.z = Math.sin(nowTime * 0.003) * 0.04;
+        activeRouteGeo.setFromPoints(getGeodesicArc(curPos, nextWP, 20, 0.12));
+
+        // Actualizar colores de los pines: verde brillante para países donde ya inició Navidad
+        for (let i = 0; i < WAYPOINTS.length; i++) {
+          const isChristmasNow = (now.getTime() >= getChristmasEpochMs(activeTargetYear, WAYPOINTS[i].utcOffset));
+          waypointPins[i].color.setHex(isChristmasNow ? 0x10b981 : 0xfbbf24);
+        }
+
+        updateActiveCountryLabel(currentIndex);
+        // Posicionar la etiqueta del país al lado derecho y ligeramente debajo del trineo
+        // para que nunca tape la vista de Papá Noel, el trineo ni los renos
+        const labelOffsetPos = curPos.clone()
+          .add(rightDir.clone().multiplyScalar(1.55))
+          .add(upDir.clone().multiplyScalar(0.18))
+          .normalize()
+          .multiplyScalar(ROUTE_ALTITUDE + 0.35);
+        activeLabelSprite.position.copy(labelOffsetPos);
+
+        if (arrivalBadgeSprite.visible) {
+          const badgeOffsetPos = curPos.clone()
+            .add(rightDir.clone().multiplyScalar(1.85))
+            .add(upDir.clone().multiplyScalar(0.32))
+            .normalize()
+            .multiplyScalar(ROUTE_ALTITUDE + 0.50);
+          arrivalBadgeSprite.position.copy(badgeOffsetPos);
+        }
+
+        updateFlightHUDData(currentIndex, fs.nextIdx, fs.visitedCount);
+
+        reindeerSquad.forEach(d => {
+          const gallop = Math.sin(nowTime * 0.009 + d.userData.offset);
+          d.position.y = Math.sin(nowTime * 0.007 + d.userData.offset) * 0.06;
+          d.userData.legs[0].rotation.z = gallop * 0.65;
+          d.userData.legs[1].rotation.z = -gallop * 0.65;
+          d.userData.legs[2].rotation.z = -gallop * 0.65;
+          d.userData.legs[3].rotation.z = gallop * 0.65;
+        });
+
+        giftTrail.forEach(g => {
+          g.mesh.visible = true;
+          g.mesh.position.set(g.baseX, g.offsetY + Math.sin(nowTime * 0.004 + g.phase) * 0.14, g.offsetZ);
+          g.mesh.rotation.x += 0.02; g.mesh.rotation.y += 0.03;
+        });
+
+        // Vista general alejada para ver la Tierra completa, los destinos y a Santa en ruta
+        const generalCamPos = curPos.clone().normalize().multiplyScalar(16.2)
+          .add(rightDir.clone().multiplyScalar(2.4))
+          .add(upDir.clone().multiplyScalar(1.2));
+        camera.position.lerp(generalCamPos, 0.04);
+        const generalLookTarget = curPos.clone().multiplyScalar(0.28);
+        camera.lookAt(generalLookTarget);
+      }
+
+      const radarScale = 1 + (Math.sin(nowTime * 0.005) + 1) * 0.65;
+      radarRings.forEach(r => { r.scale.set(radarScale, radarScale, 1); r.material.opacity = Math.max(0.08, 0.8 - (radarScale / 2.6)); });
+
+      if (arrivalBadgeTimer > 0) {
+        arrivalBadgeTimer -= dt;
+        const fadeOut = Math.min(1, arrivalBadgeTimer / 0.8);
+        arrivalBadgeMat.opacity = Math.max(0, fadeOut);
+        const bScale = 1 + (1 - Math.min(1, arrivalBadgeTimer / 4.2)) * 0.08;
+        arrivalBadgeSprite.scale.set(1.9 * bScale, 0.71 * bScale, 1);
+        if (arrivalBadgeTimer <= 0) arrivalBadgeSprite.visible = false;
+      }
+
+      const currentSec = now.getSeconds();
+      if (currentSec !== lastUiSecond) {
+        lastUiSecond = currentSec;
+        const peruTime = updatePeruChristmasCountdown(now);
+        document.getElementById('hud-peru-time').textContent = peruTime.formatted;
+
+        if (isFlightActiveMode) {
+          const localCityTime = getZonedDateParts(now, WAYPOINTS[currentIndex].timeZone);
+          document.getElementById('hud-local-time').textContent = localCityTime.formatted;
+        }
+      }
+
+      snowElements.forEach(s => {
+        s.y += s.vy; s.x += Math.sin(nowTime * 0.002 + s.sway) * 0.5;
+        if (s.y > window.innerHeight) { s.y = -10; s.x = Math.random() * window.innerWidth; }
+        s.el.style.transform = `translate3d(${s.x}px, ${s.y}px, 0)`;
+      });
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      applyCameraScreenOffset();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    window.onload = function() {
+      initScenePosition();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
